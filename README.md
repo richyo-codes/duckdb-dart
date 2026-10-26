@@ -1,6 +1,44 @@
 # DuckDB.dart
 
-**Welcome to DuckDB.dart, the native Dart interface to [DuckDB](https://duckdb.org), a high-performance analytical database system.** With DuckDB.dart, you can **harness the power of DuckDB in your Dart applications across multiple platforms**, including Apple (macOS, iOS), Android, Linux, Windows, and Web, delivering seamless integration and top-tier performance for your analytical workloads.
+DuckDB bindings for standalone Dart and Flutter. This is the
+[richyo-codes fork](https://github.com/richyo-codes/duckdb-dart) of
+[TigerEyeLabs/duckdb-dart](https://github.com/TigerEyeLabs/duckdb-dart), targeting
+DuckDB **2.0.0** with Dart **3.10+** native assets.
+
+## Why this fork?
+
+This fork was created to support standalone Dart CLI and server applications
+without requiring a Flutter SDK, and to move the package forward with DuckDB 2.0.
+The standalone Dart requirement is tracked in
+[upstream issue #41](https://github.com/TigerEyeLabs/duckdb-dart/issues/41).
+It builds on the original project's Dart API and credits its contributors.
+
+The direction of this fork is:
+
+- Make standalone Dart and Flutter use the same native asset build hooks.
+- Download, verify, cache, and bundle precompiled native libraries, with pinned
+  source builds for supported targets and CI workflows for mobile binaries.
+- Keep the compatible C API as the default integration while evaluating DuckDB
+  2.0 capabilities, including VARIANT conversion, incremental result streaming,
+  and query progress. These additions are planned; they are not exposed yet.
+- Label new public APIs **Experimental** until explicitly stabilized, and test
+  their value conversion, cancellation, resource lifetime, and platform behavior.
+
+Native DuckDB 2.0 support does not imply Web feature parity: Web uses a separate
+DuckDB-Wasm runtime. Mobile binary availability and source toolchain requirements
+are described under [Installation](#installation).
+
+The source package retains the `dart_duckdb` name. The `2.0.0` version in this
+branch does not establish that a fork release is available on pub.dev; use a Git
+dependency to select this fork explicitly:
+
+```yaml
+dependencies:
+  dart_duckdb:
+    git:
+      url: https://github.com/richyo-codes/duckdb-dart.git
+      ref: native-assets # use a reviewed full commit SHA for reproducible builds
+```
 
 <img src="duckdb-dart.png" alt="DuckDB.dart" style="display:block; margin-left:auto; margin-right:auto;">
 
@@ -8,6 +46,7 @@
 
 ## Table of Contents
 
+- [Why this fork?](#why-this-fork)
 - [Introduction](#introduction)
 - [Why DuckDB.dart?](#why-duckdbdart)
 - [Features](#features)
@@ -146,7 +185,11 @@ refuses to overwrite an existing release. For rebuilds, increment `release_tag`
 `repository` before using the publishing job. The workflow needs only the scoped
 GitHub Actions token with `contents: write` in that job; no personal token is needed.
 
-DuckDB.dart is available on [pub.dev](https://pub.dev/packages/dart_duckdb). Add it to your project as follows:
+The original package is listed on [pub.dev](https://pub.dev/packages/dart_duckdb).
+The commands below select a hosted release, not this fork's Git branch. To use
+this fork now, use the Git dependency under [Why this fork?](#why-this-fork).
+Use the hosted version examples only after verifying that the desired release
+has been published.
 
 ### For Flutter Projects
 
@@ -160,7 +203,7 @@ This updates your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  dart_duckdb: ^1.2.0
+  dart_duckdb: ^2.0.0 # after a compatible release is published; see fork Git setup above
 ```
 
 ### For Dart Projects
@@ -175,7 +218,7 @@ This updates your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  dart_duckdb: ^1.2.0
+  dart_duckdb: ^2.0.0 # after a compatible release is published; see fork Git setup above
 ```
 
 The build hook bundles the native library automatically.
