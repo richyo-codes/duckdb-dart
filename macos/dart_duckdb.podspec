@@ -27,7 +27,7 @@ Pod::Spec.new do |s|
     mkdir -p Libraries/release  # Ensure the directory exists
     if [ ! -f "Libraries/release/libduckdb.dylib" ]; then
       echo "Downloading DuckDB library..."
-      curl -fL -o duckdb-shared-libs-osx-universal.tar.gz "https://github.com/duckdb/duckdb/releases/download/v2.0.0/duckdb-shared-libs-osx-universal.tar.gz"
+      curl -fL -o duckdb-shared-libs-osx-universal.tar.gz "https://github.com/duckdb/duckdb/releases/download/v2.0.1/duckdb-shared-libs-osx-universal.tar.gz"
       tar -xzf duckdb-shared-libs-osx-universal.tar.gz -C Libraries/release/
       rm duckdb-shared-libs-osx-universal.tar.gz
     else

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Update the native runtime and pinned source builds to DuckDB 2.0.1.
+
 ## 2.0.0
 
 - **Breaking:** Require Dart 3.10 or later and migrate native packaging from

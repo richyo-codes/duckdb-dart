@@ -3,7 +3,7 @@
 DuckDB bindings for standalone Dart and Flutter. This is the
 [richyo-codes fork](https://github.com/richyo-codes/duckdb-dart) of
 [TigerEyeLabs/duckdb-dart](https://github.com/TigerEyeLabs/duckdb-dart), targeting
-DuckDB **2.0.0** with Dart **3.10+** native assets.
+DuckDB **2.0.1** with Dart **3.10+** native assets.
 
 ## Why this fork?
 
@@ -102,7 +102,7 @@ Choose DuckDB.dart for a lightweight, high-performance database solution tailore
 
 ### Dart and Flutter native binaries
 
-Dart 3.10+ build hooks download, verify, cache, and bundle DuckDB **2.0.0** on
+Dart 3.10+ build hooks download, verify, cache, and bundle DuckDB **2.0.1** on
 `dart run`, `dart test`, `dart build cli`, and Flutter builds. A standalone Dart
 SDK works; no Flutter SDK or manually installed DuckDB is needed for CLI/server
 applications. Deploy the entire CLI bundle, including its native libraries.
@@ -113,7 +113,7 @@ checksums pinned in `hook/native_config.json`. Linux defaults to glibc; set
 arm64 devices and arm64/x64 simulators (minimum iOS 13).
 
 Mobile archives come from the configured GitHub native-binary release. The first
-`native-v2.0.0-r1` release must be built and published before the default mobile
+`native-v2.0.1-r1` release must be built and published before the default mobile
 binary mode can work. Use `native_build: auto` to try the tagged binary first and
 compile the pinned source when its archive or checksum asset returns HTTP 404.
 This requires the source toolchain for the target. `binary` remains strict;
@@ -165,7 +165,7 @@ The Dart interface uses the legacy C API that DuckDB 2.0 continues to export.
 This does not expose all new 2.0 types or the separate `duckdb_v2.h` API.
 
 ```sh
-DUCKDB_TEST_VERSION=v2.0.0 dart test test/ffi test/types test/api test/hooks
+DUCKDB_TEST_VERSION=v2.0.1 dart test test/ffi test/types test/api test/hooks
 ```
 
 ### Native binary releases
@@ -181,7 +181,7 @@ artifacts by default. Enable its `publish` input, or push the matching
 Review and test the mobile artifacts before publishing the draft. Draft assets
 are not available to normal package consumers. Releases are immutable: the uploader
 refuses to overwrite an existing release. For rebuilds, increment `release_tag`
-(e.g. `native-v2.0.0-r2`) and keep the hook configuration in sync. Forks must update
+(e.g. `native-v2.0.1-r2`) and keep the hook configuration in sync. Forks must update
 `repository` before using the publishing job. The workflow needs only the scoped
 GitHub Actions token with `contents: write` in that job; no personal token is needed.
 
