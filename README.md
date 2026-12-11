@@ -28,7 +28,7 @@ Native DuckDB 2.0 support does not imply Web feature parity: Web uses a separate
 DuckDB-Wasm runtime. Mobile binary availability and source toolchain requirements
 are described under [Installation](#installation).
 
-The source package retains the `dart_duckdb` name. The `2.0.0` version in this
+The source package retains the `dart_duckdb` name. The `2.1.0` version in this
 branch does not establish that a fork release is available on pub.dev; use a Git
 dependency to select this fork explicitly:
 
@@ -203,7 +203,7 @@ This updates your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  dart_duckdb: ^2.0.0 # after a compatible release is published; see fork Git setup above
+  dart_duckdb: ^2.1.0 # after a compatible release is published; see fork Git setup above
 ```
 
 ### For Dart Projects
@@ -218,7 +218,7 @@ This updates your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  dart_duckdb: ^2.0.0 # after a compatible release is published; see fork Git setup above
+  dart_duckdb: ^2.1.0 # after a compatible release is published; see fork Git setup above
 ```
 
 The build hook bundles the native library automatically.

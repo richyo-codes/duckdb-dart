@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 2.1.0
 
 - Update the native runtime and pinned source builds to DuckDB 2.0.1.
+- Constrain intl to compatible 0.20 releases starting at 0.20.2.
 - Add experimental native `ResultSet.copyInt64DoubleColumns()` for extracting
   ordered BIGINT/DOUBLE results into Dart-owned typed arrays without row lists.
 
