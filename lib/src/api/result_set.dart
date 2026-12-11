@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dart_duckdb/src/api/column.dart';
 import 'package:dart_duckdb/src/api/database_type.dart';
 
@@ -42,6 +44,19 @@ abstract class ResultSet {
   ///   [batchSize] - Optional batch size for internal processing.
   ///                 Defaults to DuckDB's vector size.
   List<List<Object?>> fetchAll({int? batchSize});
+
+  /// Copies a materialized, two-column BIGINT/DOUBLE result into Dart-owned
+  /// arrays in result order, without allocating a list for each row.
+  ///
+  /// The returned arrays are independent of this result's lifetime. NULL
+  /// values are not supported and throw [StateError]; a mismatched projection
+  /// throws [ArgumentError]. Use explicit SQL casts if needed. An empty
+  /// result with the correct types returns two empty arrays.
+  ///
+  /// Experimental and native-only. On Web, use [fetchAll] instead.
+  ({Int64List integers, Float64List doubles}) copyInt64DoubleColumns() {
+    throw UnsupportedError('Typed numeric columns require native DuckDB.');
+  }
 
   /// Streams all rows from the result set.
   ///

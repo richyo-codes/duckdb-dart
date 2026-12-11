@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Update the native runtime and pinned source builds to DuckDB 2.0.1.
+- Add experimental native `ResultSet.copyInt64DoubleColumns()` for extracting
+  ordered BIGINT/DOUBLE results into Dart-owned typed arrays without row lists.
 
 ## 2.0.0
 

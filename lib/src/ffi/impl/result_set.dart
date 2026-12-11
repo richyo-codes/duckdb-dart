@@ -45,8 +45,10 @@ class ResultSetImpl extends ResultSet {
   int? _rowCount;
   List<String>? _columnNames;
   List<int>? _columnTypes;
-  late final List<Column<Object?>?> _columnCache =
-      List.filled(columnCount, null);
+  late final List<Column<Object?>?> _columnCache = List.filled(
+    columnCount,
+    null,
+  );
 
   /// The number of chunks in the result set
   int get chunkCount =>
@@ -85,12 +87,15 @@ class ResultSetImpl extends ResultSet {
   }
 
   ResultSetImpl._(this._bindings, Pointer<duckdb_result> handle)
-      : _finalizable = _FinalizableResultSet(_bindings, handle) {
+    : _finalizable = _FinalizableResultSet(_bindings, handle) {
     _finalizer.attach(this, _finalizable, detach: this);
 
     // Initialize _logicalTypes with fixed size
-    _logicalTypes =
-        List<LogicalType?>.filled(columnCount, null, growable: false);
+    _logicalTypes = List<LogicalType?>.filled(
+      columnCount,
+      null,
+      growable: false,
+    );
   }
 
   factory ResultSetImpl.withResult(Pointer<duckdb_result> result) {
@@ -107,8 +112,7 @@ class ResultSetImpl extends ResultSet {
       );
       yield row;
     }
-  })()
-      .iterator;
+  })().iterator;
 
   /// Fetch the next row of a query result set, returning a single sequence,
   /// or null when no more data is available.
@@ -144,6 +148,70 @@ class ResultSetImpl extends ResultSet {
     }
 
     return rows;
+  }
+
+  @override
+  ({Int64List integers, Float64List doubles}) copyInt64DoubleColumns() {
+    if (_isClosed) throw StateError('The DuckDB result has been disposed.');
+    if (columnCount != 2 ||
+        columnDataType(0) != DatabaseTypeNative.bigInt ||
+        columnDataType(1) != DatabaseTypeNative.double) {
+      throw ArgumentError('Expected a BIGINT/DOUBLE projection.');
+    }
+    final nativeResult = handle.ref;
+    final timestamps = Int64List(rowCount);
+    final values = Float64List(timestamps.length);
+    final chunk = allocate<duckdb_data_chunk>();
+    var offset = 0;
+    try {
+      final chunks = _bindings.duckdb_result_chunk_count(nativeResult);
+      for (var i = 0; i < chunks; i++) {
+        chunk.value = _bindings.duckdb_result_get_chunk(nativeResult, i);
+        if (chunk.value == nullptr) throw StateError('Missing result chunk.');
+        try {
+          final count = _bindings.duckdb_data_chunk_get_size(chunk.value);
+          final time = _bindings.duckdb_data_chunk_get_vector(chunk.value, 0);
+          final value = _bindings.duckdb_data_chunk_get_vector(chunk.value, 1);
+          void requireNonNull(duckdb_vector vector) {
+            final mask = _bindings.duckdb_vector_get_validity(vector);
+            if (mask == nullptr) return;
+            for (var j = 0; j < count; j += 64) {
+              final remaining = count - j;
+              final required = remaining >= 64 ? -1 : (1 << remaining) - 1;
+              if ((mask[j ~/ 64] & required) != required) {
+                throw StateError('Numeric result contains NULL.');
+              }
+            }
+          }
+
+          requireNonNull(time);
+          requireNonNull(value);
+          timestamps.setRange(
+            offset,
+            offset + count,
+            _bindings
+                .duckdb_vector_get_data(time)
+                .cast<Int64>()
+                .asTypedList(count),
+          );
+          values.setRange(
+            offset,
+            offset + count,
+            _bindings
+                .duckdb_vector_get_data(value)
+                .cast<Double>()
+                .asTypedList(count),
+          );
+          offset += count;
+        } finally {
+          _bindings.duckdb_destroy_data_chunk(chunk);
+        }
+      }
+    } finally {
+      allocate.free(chunk);
+    }
+    if (offset != timestamps.length) throw StateError('Incomplete result.');
+    return (integers: timestamps, doubles: values);
   }
 
   @override
@@ -194,15 +262,15 @@ class ResultSetImpl extends ResultSet {
     // Allocate the logical type pointer only if not cached
     final logicalTypePointer = allocate<duckdb_logical_type>();
     logicalTypePointer.value = Pointer.fromAddress(
-      (duckdb as DuckDB)
-          .bindings
+      (duckdb as DuckDB).bindings
           .duckdb_column_logical_type(handle, columnIndex)
           .address,
     );
 
     // Create the LogicalType and cache it
-    return _logicalTypes[columnIndex] =
-        LogicalType.withLogicalType(logicalTypePointer);
+    return _logicalTypes[columnIndex] = LogicalType.withLogicalType(
+      logicalTypePointer,
+    );
   }
 
   LogicalType _logicalType(int columnIndex) => logicalType(columnIndex);
@@ -223,93 +291,119 @@ class ResultSetImpl extends ResultSet {
     final logicalType = _logicalType(index);
     if (logicalType.isJson) {
       // JSON types are returned as VARCHAR from the C API, but we can parse them
-      return _columnCache[index] ??= ColumnImpl<dynamic>(
-        this,
-        index,
-        (rowIndex) {
-          final jsonString = transformOrNull<String>(index)(rowIndex);
-          if (jsonString == null) {
-            return null;
-          }
-          try {
-            return JsonValue(jsonDecode(jsonString));
-          } catch (e) {
-            return JsonValue(jsonString, isValid: false);
-          }
-        },
-      );
+      return _columnCache[index] ??= ColumnImpl<dynamic>(this, index, (
+        rowIndex,
+      ) {
+        final jsonString = transformOrNull<String>(index)(rowIndex);
+        if (jsonString == null) {
+          return null;
+        }
+        try {
+          return JsonValue(jsonDecode(jsonString));
+        } catch (e) {
+          return JsonValue(jsonString, isValid: false);
+        }
+      });
     }
 
     return _columnCache[index] ??= switch (columnDataType(index)) {
-      DatabaseTypeNative.boolean =>
-        ColumnImpl<bool?>(this, index, transformOrNull<bool>(index)),
+      DatabaseTypeNative.boolean => ColumnImpl<bool?>(
+        this,
+        index,
+        transformOrNull<bool>(index),
+      ),
       DatabaseTypeNative.tinyInt ||
       DatabaseTypeNative.smallInt ||
       DatabaseTypeNative.integer ||
       DatabaseTypeNative.uTinyInt ||
       DatabaseTypeNative.uSmallInt ||
       DatabaseTypeNative.uInteger ||
-      DatabaseTypeNative.bigInt =>
-        ColumnImpl<int?>(this, index, transformOrNull<int>(index)),
+      DatabaseTypeNative.bigInt => ColumnImpl<int?>(
+        this,
+        index,
+        transformOrNull<int>(index),
+      ),
       DatabaseTypeNative.uBigInt ||
       DatabaseTypeNative.hugeInt ||
-      DatabaseTypeNative.uHugeInt =>
-        ColumnImpl<BigInt?>(this, index, transformOrNull<BigInt>(index)),
-      DatabaseTypeNative.float ||
-      DatabaseTypeNative.double =>
+      DatabaseTypeNative.uHugeInt => ColumnImpl<BigInt?>(
+        this,
+        index,
+        transformOrNull<BigInt>(index),
+      ),
+      DatabaseTypeNative.float || DatabaseTypeNative.double =>
         ColumnImpl<double?>(this, index, transformOrNull<double>(index)),
-      DatabaseTypeNative.varchar ||
-      DatabaseTypeNative.bitString =>
+      DatabaseTypeNative.varchar || DatabaseTypeNative.bitString =>
         ColumnImpl<String?>(this, index, transformOrNull<String>(index)),
       DatabaseTypeNative.timestamp ||
       DatabaseTypeNative.timestampS ||
       DatabaseTypeNative.timestampMS ||
       DatabaseTypeNative.timestampNS ||
-      DatabaseTypeNative.timestampTz =>
-        ColumnImpl<DateTime?>(this, index, transformOrNull<DateTime>(index)),
-      DatabaseTypeNative.date =>
-        ColumnImpl<Date?>(this, index, transformOrNull<Date>(index)),
-      DatabaseTypeNative.time =>
-        ColumnImpl<Time?>(this, index, transformOrNull<Time>(index)),
+      DatabaseTypeNative.timestampTz => ColumnImpl<DateTime?>(
+        this,
+        index,
+        transformOrNull<DateTime>(index),
+      ),
+      DatabaseTypeNative.date => ColumnImpl<Date?>(
+        this,
+        index,
+        transformOrNull<Date>(index),
+      ),
+      DatabaseTypeNative.time => ColumnImpl<Time?>(
+        this,
+        index,
+        transformOrNull<Time>(index),
+      ),
       DatabaseTypeNative.timeTz => ColumnImpl<TimeWithOffset?>(
-          this,
-          index,
-          transformOrNull<TimeWithOffset>(index),
-        ),
-      DatabaseTypeNative.interval =>
-        ColumnImpl<Interval?>(this, index, transformOrNull<Interval>(index)),
-      DatabaseTypeNative.blob =>
-        ColumnImpl<Uint8List?>(this, index, transformOrNull<Uint8List>(index)),
-      DatabaseTypeNative.uuid =>
-        ColumnImpl<UuidValue?>(this, index, transformOrNull<UuidValue>(index)),
+        this,
+        index,
+        transformOrNull<TimeWithOffset>(index),
+      ),
+      DatabaseTypeNative.interval => ColumnImpl<Interval?>(
+        this,
+        index,
+        transformOrNull<Interval>(index),
+      ),
+      DatabaseTypeNative.blob => ColumnImpl<Uint8List?>(
+        this,
+        index,
+        transformOrNull<Uint8List>(index),
+      ),
+      DatabaseTypeNative.uuid => ColumnImpl<UuidValue?>(
+        this,
+        index,
+        transformOrNull<UuidValue>(index),
+      ),
       DatabaseTypeNative.list => ColumnImpl<List<Object?>?>(
-          this,
-          index,
-          transformOrNull<List<Object?>>(index),
-        ),
+        this,
+        index,
+        transformOrNull<List<Object?>>(index),
+      ),
       DatabaseTypeNative.structure => ColumnImpl<Map<String, Object?>?>(
-          this,
-          index,
-          transformOrNull<Map<String, Object?>>(index),
-        ),
+        this,
+        index,
+        transformOrNull<Map<String, Object?>>(index),
+      ),
       DatabaseTypeNative.map => ColumnImpl<Map<Object, Object?>?>(
-          this,
-          index,
-          transformOrNull<Map<Object, Object?>>(index),
-        ),
-      DatabaseTypeNative.decimal =>
-        ColumnImpl<Decimal?>(this, index, transformOrNull<Decimal>(index)),
+        this,
+        index,
+        transformOrNull<Map<Object, Object?>>(index),
+      ),
+      DatabaseTypeNative.decimal => ColumnImpl<Decimal?>(
+        this,
+        index,
+        transformOrNull<Decimal>(index),
+      ),
       DatabaseTypeNative.enumeration => ColumnImpl<String?>(
-          this,
-          index,
-          transformOrNull<String>(index),
-        ),
+        this,
+        index,
+        transformOrNull<String>(index),
+      ),
       DatabaseTypeNative.array => ColumnImpl<List<Object?>?>(
-          this,
-          index,
-          transformOrNull<List<Object?>>(index),
-        ),
-      _ => ColumnImpl<Object?>(this, index, transformOrNull<Object>(index))
+        this,
+        index,
+        transformOrNull<List<Object?>>(index),
+      ),
+      _ => ColumnImpl<Object?>(this, index, transformOrNull<Object>(index)),
     };
   }
 
