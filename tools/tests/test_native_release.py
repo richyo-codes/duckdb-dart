@@ -71,7 +71,11 @@ class NativeReleaseTest(unittest.TestCase):
                             '--output', str(root / 'dist')], check=True)
             archive = next((root / 'dist').glob('*.tar.gz'))
             with tarfile.open(archive) as bundle:
-                self.assertEqual(bundle.getnames(), ['libduckdb.so'])
+                self.assertEqual(bundle.getnames(), ['libduckdb.so', 'THIRD_PARTY_NOTICES.md'])
+                notices = bundle.extractfile('THIRD_PARTY_NOTICES.md').read().decode()
+                self.assertIn(CONFIG['duckdb_commit'], notices)
+                self.assertIn('Stichting DuckDB Foundation', notices)
+                self.assertIn('third_party/tdigest/NOTICES', notices)
                 self.assertEqual(bundle.extractfile('libduckdb.so').read(), elf_fixture())
 
 
