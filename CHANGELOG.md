@@ -1,10 +1,38 @@
 # Changelog
 
+## What changed since TigerEyeLabs 1.4.4?
+
+Richard Young maintains `dart_duckdb2` as an independent fork of
+[TigerEyeLabs’ `dart_duckdb` 1.4.4](https://github.com/TigerEyeLabs/duckdb-dart/tree/d078d9892843984a980f18e1bc24b4ec84c7515a).
+The 1.x entries below record the original project's history.
+
+| Area | Changes in the fork through 2.1.0 |
+| --- | --- |
+| Standalone Dart | CLI and server apps can build and run with the Dart SDK alone. Flutter apps use the same native asset hooks. |
+| Native engine | DuckDB 1.4.2 → 2.0.1 via the compatible C API. The SQL tests cover triggers, data-modifying CTEs, nearest joins and explicit casts from `VARIANT`. |
+| Desktop binaries | Build hooks download, verify and cache upstream x64 and arm64 libraries for Linux, macOS and Windows. Linux supports glibc and opt-in musl. Typed bindings address Windows AOT asset lookup. |
+| Mobile and source builds | CI builds Android and iOS archives with checksums, provenance and license notices. Pinned source builds also support Linux x64 and arm64 on matching hosts. |
+| **Experimental** typed results | Native apps can copy a non-null BIGINT/DOUBLE pair into Dart-owned `Int64List` and `Float64List` arrays with `ResultSet.copyInt64DoubleColumns()`. The arrays survive result disposal. |
+
+### Migrating from 1.4.4
+
+1. **Breaking change** — upgrade from the Dart 3.6 minimum to Dart 3.10 or
+   later in the 3.x series. Replace `dart_duckdb` with `dart_duckdb2` in
+   dependencies and any hook configuration.
+2. Import `package:dart_duckdb2/dart_duckdb2.dart`. The `duckdb` getter
+   and existing query methods keep their names. Update integrations that
+   exchange connection or result types to use the same package.
+3. Deploy the entire `dart build cli` bundle. Mobile binary mode requires
+   published archives for the configured release. On supported targets,
+   `native_build: auto` can compile from source when an asset returns HTTP 404.
+   Web apps continue to configure DuckDB-Wasm separately.
+
+See the [installation guide](README.md#installation) for toolchains,
+library overrides and build modes.
+
 ## 2.1.0
 
-- Publish the independent fork as `dart_duckdb2`. Change the dependency and
-  hook settings key to `dart_duckdb2` and import
-  `package:dart_duckdb2/dart_duckdb2.dart`. The optional library override
+- Rename the independent fork to `dart_duckdb2`. The optional library override
   is available from `package:dart_duckdb2/open.dart`.
 - Include DuckDB and third-party notices in the package and mobile archives.
 - Update the native runtime and pinned source builds to DuckDB 2.0.1.
@@ -31,8 +59,10 @@
 - Replace Flutter plugin registration and filename-based loading with native asset
   resolution; retain explicit runtime overrides and add `system`/`library_path`
   options. Linux defaults to glibc with an explicit musl option.
-- Add Android arm64/x64 and iOS device/simulator source builds from a pinned
-  upstream commit, shared between build hooks and CI.
+- Add pinned source builds for Linux and Android arm64/x64, iOS arm64 devices
+  and arm64/x64 simulators. Share the Dart build code between hooks and CI.
+- Add `native_build: auto` for source fallback on missing release assets.
+  Checksum failures and server errors still fail the build.
 - Add desktop Dart CI, CLI bundle smoke checks, and a separate mobile workflow that
   uploads binaries, SHA-256 checksums and provenance to a draft release.
 - Mobile binary mode requires publishing the first native release; until then use
