@@ -199,6 +199,65 @@ Execute SQL queries and process results easily:
 
 ## Advanced Examples
 
+### Typed column extraction (experimental, native only)
+
+For a time-series chart, select exactly two columns in order, a `BIGINT`
+timestamp and a `DOUBLE` measurement. Both must be free of SQL `NULL` values.
+The copy preserves row order and produces Dart-owned `Int64List` and
+`Float64List` arrays that remain usable after the result is disposed.
+
+> In our [Linux x64 AOT benchmark](#extraction-performance), extracting one
+> million time-series readings was **27.9× faster** with
+> `copyInt64DoubleColumns()` (9.0 ms) than with `fetchAll()` followed by
+> conversion to the same arrays (251.1 ms). Both timings exclude SQL execution.
+
+```dart
+final result = await conn.query('''
+  SELECT time_ms::BIGINT, temperature_c::DOUBLE
+  FROM readings
+  WHERE time_ms IS NOT NULL AND temperature_c IS NOT NULL
+  ORDER BY time_ms
+''');
+try {
+  final columns = result.copyInt64DoubleColumns();
+  print(columns.integers); // Timestamps in milliseconds
+  print(columns.doubles);  // Temperatures in °C
+} finally {
+  await result.dispose();
+}
+```
+
+Run the [self-contained example](example/example.dart) from the repository
+root with `dart run example/example.dart`. On Web, use `fetchAll()`.
+
+#### Extraction performance
+
+The typed path copies chunks directly into Dart arrays and skips the
+intermediate list for each row.
+
+| Readings | `fetchAll()` + conversion | Typed copy | Speedup |
+| ---: | ---: | ---: | ---: |
+| 10,000 | 1.925 ms | 0.031 ms | 63.1× |
+| 100,000 | 22.790 ms | 0.808 ms | 28.2× |
+| 1,000,000 | 251.121 ms | 9.017 ms | 27.9× |
+
+These are local Linux x64 AOT measurements on a Ryzen 9 5900X with Dart
+3.15.0-253.0.dev and DuckDB 2.0.1. Each time is the median of 10 runs after
+two warmups per method. Speedups use unrounded medians. Results vary by
+device and workload.
+
+The [benchmark](benchmark/typed_columns.dart) alternates which method runs
+first and starts timing after each query has materialized its result.
+It stops before disposal and then checks every timestamp and measurement.
+SQL execution and chart rendering are outside these timings.
+
+To reproduce on Linux x64, run these commands from the repository root.
+
+```sh
+dart build cli --target benchmark/typed_columns.dart
+./build/cli/linux_x64/bundle/bin/typed_columns
+```
+
 ### Querying a Parquet File
 
 Query Parquet files directly without loading them into the database:
