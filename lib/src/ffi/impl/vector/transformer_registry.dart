@@ -397,6 +397,9 @@ UuidValue uuidTransformer(
 
 VectorTransformer<T?> getTransformerForType<T>(DatabaseTypeNative dbType) {
   return switch (dbType) {
+    DatabaseTypeNative.sqlNull => (Bindings bindings, Pointer data, int offset,
+            duckdb_vector handle, LogicalType type) =>
+        null,
     DatabaseTypeNative.tinyInt => tinyIntTransformer,
     DatabaseTypeNative.smallInt => smallIntTransformer,
     DatabaseTypeNative.integer => intTransformer,

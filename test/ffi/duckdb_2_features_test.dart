@@ -28,6 +28,25 @@ void main() {
     }
   }
 
+  test('untyped NULL has its own metadata and returns Dart null', () async {
+    final result = await connection.query('SELECT NULL, NULL::INTEGER, 42');
+    try {
+      expect(result.columnDataType(0).value, 36);
+      expect(result.columnDataType(0).dartType, Null);
+      expect(result.columnDataType(1).dartType, int);
+      expect(result.fetchAll(), [
+        [null, null, 42],
+      ]);
+    } finally {
+      await result.dispose();
+    }
+    expect(await rows('SELECT NULL FROM range(3)'), [
+      [null],
+      [null],
+      [null],
+    ]);
+  });
+
   Future<void> createAudit() async {
     await connection.execute('''
       CREATE TABLE target (id INTEGER, val INTEGER);

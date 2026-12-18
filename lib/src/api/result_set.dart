@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dart_duckdb2/src/api/column.dart';
 import 'package:dart_duckdb2/src/api/database_type.dart';
+import 'package:meta/meta.dart' show experimental;
 
 /// An object representing a DuckDB result set
 ///
@@ -54,6 +55,7 @@ abstract class ResultSet {
   /// result with the correct types returns two empty arrays.
   ///
   /// Experimental and native-only. On Web, use [fetchAll] instead.
+  @experimental
   ({Int64List integers, Float64List doubles}) copyInt64DoubleColumns() {
     throw UnsupportedError('Typed numeric columns require native DuckDB.');
   }

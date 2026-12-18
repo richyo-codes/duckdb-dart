@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dart_duckdb2/dart_duckdb2.dart';
 import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:meta/meta.dart' show experimental;
 
 typedef _Double = double;
 
@@ -43,7 +44,11 @@ enum DatabaseTypeNative implements DatabaseType {
   uHugeInt(DUCKDB_TYPE.DUCKDB_TYPE_UHUGEINT, BigInt),
   array(DUCKDB_TYPE.DUCKDB_TYPE_ARRAY, null),
   any(DUCKDB_TYPE.DUCKDB_TYPE_ANY, null),
-  varInt(DUCKDB_TYPE.DUCKDB_TYPE_VARINT, null);
+  varInt(DUCKDB_TYPE.DUCKDB_TYPE_VARINT, null),
+
+  /// Experimental native type for an untyped SQL NULL.
+  @experimental
+  sqlNull(DUCKDB_TYPE.DUCKDB_TYPE_SQLNULL, Null);
 
   final DUCKDB_TYPE _value;
 
