@@ -2,16 +2,16 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
-import 'package:dart_duckdb/dart_duckdb.dart';
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/impl/implementation.dart';
-import 'package:dart_duckdb/src/ffi/impl/utils.dart';
-import 'package:dart_duckdb/src/ffi/impl/value/list_value_creator.dart';
-import 'package:dart_duckdb/src/ffi/impl/value/scalar_value_creator.dart';
-import 'package:dart_duckdb/src/ffi/impl/value/struct_value_creator.dart';
-import 'package:dart_duckdb/src/ffi/impl/value/value_creator.dart';
-import 'package:dart_duckdb/src/types/time.dart';
-import 'package:dart_duckdb/src/types/time_with_offset.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/impl/implementation.dart';
+import 'package:dart_duckdb2/src/ffi/impl/utils.dart';
+import 'package:dart_duckdb2/src/ffi/impl/value/list_value_creator.dart';
+import 'package:dart_duckdb2/src/ffi/impl/value/scalar_value_creator.dart';
+import 'package:dart_duckdb2/src/ffi/impl/value/struct_value_creator.dart';
+import 'package:dart_duckdb2/src/ffi/impl/value/value_creator.dart';
+import 'package:dart_duckdb2/src/types/time.dart';
+import 'package:dart_duckdb2/src/types/time_with_offset.dart';
 
 class ValueFactory {
   // Scalar type handlers

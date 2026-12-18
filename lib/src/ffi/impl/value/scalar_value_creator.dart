@@ -1,6 +1,6 @@
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/impl/database_type_native.dart';
-import 'package:dart_duckdb/src/ffi/impl/value/value_creator.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/impl/database_type_native.dart';
+import 'package:dart_duckdb2/src/ffi/impl/value/value_creator.dart';
 
 class ScalarValueCreator<T> implements ValueCreator<T> {
   final DatabaseTypeNative _databaseType;

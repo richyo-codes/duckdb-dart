@@ -1,5 +1,5 @@
-import 'package:dart_duckdb/dart_duckdb.dart';
-import 'package:dart_duckdb/src/types/time.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/src/types/time.dart';
 import 'package:test/test.dart';
 
 void main() {

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:dart_duckdb/src/api/connection.dart';
-import 'package:dart_duckdb/src/api/database.dart';
-import 'package:dart_duckdb/src/api/duckdb.dart' as api;
-import 'package:dart_duckdb/src/web/duckdb_bindings.dart' show getDuckDBVersion;
-import 'package:dart_duckdb/src/web/impl/implementation.dart';
-import 'package:dart_duckdb/src/web/load_library.dart';
+import 'package:dart_duckdb2/src/api/connection.dart';
+import 'package:dart_duckdb2/src/api/database.dart';
+import 'package:dart_duckdb2/src/api/duckdb.dart' as api;
+import 'package:dart_duckdb2/src/web/duckdb_bindings.dart' show getDuckDBVersion;
+import 'package:dart_duckdb2/src/web/impl/implementation.dart';
+import 'package:dart_duckdb2/src/web/load_library.dart';
 
 /// https://shell.duckdb.org/docs/index.html
 

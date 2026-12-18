@@ -2,6 +2,11 @@
 
 ## 2.1.0
 
+- Publish the independent fork as `dart_duckdb2`. Change the dependency and
+  hook settings key to `dart_duckdb2` and import
+  `package:dart_duckdb2/dart_duckdb2.dart`. The optional library override
+  is available from `package:dart_duckdb2/open.dart`.
+- Include DuckDB and third-party notices in the package and mobile archives.
 - Update the native runtime and pinned source builds to DuckDB 2.0.1.
 - Constrain intl to compatible 0.20 releases starting at 0.20.2.
 - Add experimental native `ResultSet.copyInt64DoubleColumns()` for extracting

@@ -1,5 +1,5 @@
-import 'package:dart_duckdb/src/api/connection.dart';
-import 'package:dart_duckdb/src/api/database.dart';
+import 'package:dart_duckdb2/src/api/connection.dart';
+import 'package:dart_duckdb2/src/api/database.dart';
 
 abstract class DuckDB {
   Object? get bindings;

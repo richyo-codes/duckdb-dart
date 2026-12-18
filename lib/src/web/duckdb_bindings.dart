@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:dart_duckdb/src/web/impl/js_utils.dart';
+import 'package:dart_duckdb2/src/web/impl/js_utils.dart';
 
 /// Inititialize DuckDB Wasm bindings
 @JS('duckdbduckdbWasm')

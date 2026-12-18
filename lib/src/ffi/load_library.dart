@@ -1,9 +1,9 @@
 import 'dart:ffi';
 import 'dart:io';
 
-import 'package:dart_duckdb/src/api/open.dart';
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/native_lookup.g.dart';
+import 'package:dart_duckdb2/src/api/open.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/native_lookup.g.dart';
 import 'package:meta/meta.dart';
 
 /// Manages explicit library overrides. By default, build hooks provide DuckDB.

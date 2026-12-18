@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:dart_duckdb/dart_duckdb.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
 
 Future<void> main() async {
   final database = await duckdb.open(':memory:');

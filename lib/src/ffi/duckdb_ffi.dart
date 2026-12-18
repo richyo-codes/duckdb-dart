@@ -7,17 +7,17 @@
 ///
 /// To use this library in your code:
 /// ```dart
-/// import 'package:dart_duckdb/dart_duckdb.dart';
+/// import 'package:dart_duckdb2/dart_duckdb2.dart';
 /// ```
 library;
 
-import 'package:dart_duckdb/src/api/connection.dart';
-import 'package:dart_duckdb/src/api/database.dart';
-import 'package:dart_duckdb/src/api/duckdb.dart' as api;
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/impl/implementation.dart';
-import 'package:dart_duckdb/src/ffi/impl/utils.dart';
-import 'package:dart_duckdb/src/ffi/load_library.dart' as load;
+import 'package:dart_duckdb2/src/api/connection.dart';
+import 'package:dart_duckdb2/src/api/database.dart';
+import 'package:dart_duckdb2/src/api/duckdb.dart' as api;
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/impl/implementation.dart';
+import 'package:dart_duckdb2/src/ffi/impl/utils.dart';
+import 'package:dart_duckdb2/src/ffi/load_library.dart' as load;
 
 class BindingsWithLibrary {
   final Bindings bindings;

@@ -1,4 +1,4 @@
-import 'package:dart_duckdb/src/types/time.dart';
+import 'package:dart_duckdb2/src/types/time.dart';
 
 // Add the timezone offset to the [Time] type, to match duckdb's TIMETZ type.
 // https://duckdb.org/docs/sql/data_types/time

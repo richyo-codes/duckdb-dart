@@ -20,3 +20,18 @@ package-lock.json
 # Ignore large resource files
 *.png
 *.jpg
+
+# The published package uses Dart build hooks. Legacy plugin projects and
+# local development tools stay in the source repository.
+/android/
+/ios/
+/linux/
+/macos/
+/windows/
+/web/
+/tools/
+/assets/
+/.github/
+/.fvmrc
+/ffi_native.yaml
+/dart_test.yaml

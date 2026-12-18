@@ -1,8 +1,8 @@
-name: dart_duckdb
-description: DuckDB for macOS, iOS, Android, Linux, Windows, and Web
+name: dart_duckdb2
+description: Independent fork of dart_duckdb for standalone Dart and Flutter with DuckDB 2.x, native assets and typed column reads.
 version: 2.1.0
-homepage: https://github.com/TigerEyeLabs/duckdb-dart
-issue_tracker: https://github.com/TigerEyeLabs/duckdb-dart/issues
+homepage: https://github.com/richyo-codes/duckdb-dart/tree/native-assets
+repository: https://github.com/richyo-codes/duckdb-dart
 
 environment:
   sdk: ">=3.10.0 <4.0.0"

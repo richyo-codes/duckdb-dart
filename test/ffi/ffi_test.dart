@@ -3,7 +3,7 @@
 
 import 'dart:ffi';
 
-import 'package:dart_duckdb/src/ffi/impl/utils.dart';
+import 'package:dart_duckdb2/src/ffi/impl/utils.dart';
 import 'package:test/test.dart';
 
 void main() {

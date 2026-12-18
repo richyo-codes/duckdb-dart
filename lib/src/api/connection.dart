@@ -1,7 +1,7 @@
-import 'package:dart_duckdb/src/api/appender.dart';
-import 'package:dart_duckdb/src/api/cancellation_token.dart';
-import 'package:dart_duckdb/src/api/prepared_statement.dart';
-import 'package:dart_duckdb/src/api/result_set.dart';
+import 'package:dart_duckdb2/src/api/appender.dart';
+import 'package:dart_duckdb2/src/api/cancellation_token.dart';
+import 'package:dart_duckdb2/src/api/prepared_statement.dart';
+import 'package:dart_duckdb2/src/api/result_set.dart';
 
 /// A DuckDB connection implemented
 abstract class Connection {

@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:dart_duckdb/src/types/protocol.dart';
+import 'package:dart_duckdb2/src/types/protocol.dart';
 
 /// An opened duckdb database with `dart:ffi`.
 abstract class Database {

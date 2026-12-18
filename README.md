@@ -1,102 +1,71 @@
-# DuckDB.dart
+# dart_duckdb2
 
-DuckDB bindings for standalone Dart and Flutter. This is the
-[richyo-codes fork](https://github.com/richyo-codes/duckdb-dart) of
-[TigerEyeLabs/duckdb-dart](https://github.com/TigerEyeLabs/duckdb-dart), targeting
-DuckDB **2.0.1** with Dart **3.10+** native assets.
+**Independent fork maintained by Richard Young** · [Source](https://github.com/richyo-codes/duckdb-dart/tree/native-assets) · [Changelog](CHANGELOG.md) · [Examples](examples/) · [MIT license](LICENSE)
 
-## Why this fork?
+Run analytical SQL in a Dart CLI, a server process, or a Flutter app.
+The same Dart import works across these environments. Standalone Dart
+projects can build and run without installing Flutter.
 
-This fork was created to support standalone Dart CLI and server applications
-without requiring a Flutter SDK, and to move the package forward with DuckDB 2.0.
-The standalone Dart requirement is tracked in
-[upstream issue #41](https://github.com/TigerEyeLabs/duckdb-dart/issues/41).
-It builds on the original project's Dart API and credits its contributors.
+| Component | This branch |
+| --- | --- |
+| Dart package | `dart_duckdb2` 2.1.0 |
+| Native engine | DuckDB 2.0.1 |
+| Dart SDK | 3.10 or later in the 3.x series |
+| Development branch | `native-assets` |
 
-The direction of this fork is:
+## Use this fork
 
-- Make standalone Dart and Flutter use the same native asset build hooks.
-- Download, verify, cache, and bundle precompiled native libraries, with pinned
-  source builds for supported targets and CI workflows for mobile binaries.
-- Keep the compatible C API as the default integration while evaluating DuckDB
-  2.0 capabilities, including VARIANT conversion, incremental result streaming,
-  and query progress. These additions are planned; they are not exposed yet.
-- Label new public APIs **Experimental** until explicitly stabilized, and test
-  their value conversion, cancellation, resource lifetime, and platform behavior.
-
-Native DuckDB 2.0 support does not imply Web feature parity: Web uses a separate
-DuckDB-Wasm runtime. Mobile binary availability and source toolchain requirements
-are described under [Installation](#installation).
-
-The source package retains the `dart_duckdb` name. The `2.1.0` version in this
-branch does not establish that a fork release is available on pub.dev; use a Git
-dependency to select this fork explicitly:
+For the hosted release, add `dart_duckdb2: ^2.1.0` to your dependencies.
+Until it is available, use the Git dependency below and pin a reviewed commit
+for reproducible builds.
 
 ```yaml
 dependencies:
-  dart_duckdb:
+  dart_duckdb2:
     git:
       url: https://github.com/richyo-codes/duckdb-dart.git
-      ref: native-assets # use a reviewed full commit SHA for reproducible builds
+      ref: native-assets
 ```
 
-<img src="duckdb-dart.png" alt="DuckDB.dart" style="display:block; margin-left:auto; margin-right:auto;">
+### Migrating from dart_duckdb
 
----
+Replace the [original package](https://pub.dev/packages/dart_duckdb) in
+`dependencies` and rename any `hooks.user_defines.dart_duckdb` key to
+`dart_duckdb2`. Run `dart pub get` or `flutter pub get` and update imports.
 
-## Table of Contents
+```dart
+import 'package:dart_duckdb2/dart_duckdb2.dart';
+// For explicit runtime library overrides only
+import 'package:dart_duckdb2/open.dart';
+```
 
-- [Why this fork?](#why-this-fork)
-- [Introduction](#introduction)
-- [Why DuckDB.dart?](#why-duckdbdart)
-- [Features](#features)
-- [Installation](#installation)
-- [Getting Started](#getting-started)
-  - [Basic Usage](#basic-usage)
-  - [Querying Data](#querying-data)
-- [Advanced Examples](#advanced-examples)
-  - [Querying a Parquet File](#querying-a-parquet-file)
-  - [Using Window Functions](#using-window-functions)
-  - [Working with CSV Files](#working-with-csv-files)
-- [Platform Support](#platform-support)
-- [API Documentation](#api-documentation)
-- [Contributing](#contributing)
-- [License](#license)
-- [FAQ](#faq)
+The `duckdb` getter and query API keep their existing names. Packages that
+exchange database handles or connection types must use the same binding
+package throughout the application.
 
----
+## Why this fork?
 
-## Introduction
+- **Standalone Dart.** Shared build hooks resolve native libraries for Dart
+  and Flutter. See the original [standalone Dart request](https://github.com/TigerEyeLabs/duckdb-dart/issues/41).
+- **Native packaging.** The hooks verify pinned desktop downloads and
+  support source builds on selected targets. Check the [mobile requirements](#installation)
+  before choosing a build mode.
+- **Typed results.** The experimental native method
+  [`ResultSet.copyInt64DoubleColumns()`](lib/src/api/result_set.dart)
+  copies a BIGINT and DOUBLE result into Dart-owned typed arrays. This
+  avoids creating a Dart list per row when building charts.
+- **Web.** Browser builds use a separate [DuckDB-Wasm setup](#web-setup).
+  The typed column method requires the native engine.
 
-**DuckDB.dart** is the [Dart](https://dart.dev/) interface to [DuckDB](https://duckdb.org/), an in-process SQL OLAP database management system designed for high-performance analytical queries. Whether you're building mobile apps with Flutter, desktop software, or server-side solutions, DuckDB.dart enables fast, efficient, and versatile data analysis without requiring external database servers.
+## Project origins
 
-For an in-depth introduction, watch the DuckCon #5 talk from Seattle 2024: "[Quack attack: Bringing DuckDB to the Dart side](https://www.youtube.com/watch?v=kWM6ZnTHwYk)."
+This fork builds on [TigerEyeLabs/duckdb-dart](https://github.com/TigerEyeLabs/duckdb-dart).
+Credit goes to the original contributors and to TigerEye for sponsoring
+the upstream project. Richard Young maintains this distribution independently
+of TigerEyeLabs and the DuckDB project.
 
----
-
-## Why DuckDB.dart?
-
-**DuckDB.dart** is an excellent choice for Dart developers needing a powerful embedded database. Here's why:
-
-- **Performance**: Powered by DuckDB's vectorized query engine for lightning-fast analytical queries.
-- **Portability**: Runs effortlessly across multiple platforms with no additional setup.
-- **Ease of Use**: Provides a simple, Dart-native API that's intuitive for developers.
-- **Self-Contained**: Includes DuckDB binaries, eliminating external dependencies.
-- **Advanced SQL**: Supports a rich SQL dialect, including window functions and complex queries.
-
-Choose DuckDB.dart for a lightweight, high-performance database solution tailored to Dart.
-
-## Features
-
-- **Native Dart API**: Integrates seamlessly with Dart for a natural developer experience.
-- **Cross-Platform Support**: Works on Apple (macOS, iOS), Android, Linux, and Windows.
-- **Batteries Included**: Ships with DuckDB binaries—no external installations needed.
-- **High-Performance Queries**: Leverages DuckDB's vectorized engine for optimal speed.
-- **Nonblocking I/O**: Uses dedicated background isolates per connection for efficient, zero-copy query results.
-- **Direct File Access**: Query CSV, JSON, Parquet, and other formats without importing data.
-- **Comprehensive SQL Dialect**: Supports advanced [SQL](https://duckdb.org/docs/stable/sql/dialect/friendly_sql) features like window functions and collations.
-
----
+For background, see the DuckCon 2024 talk
+[Quack attack: Bringing DuckDB to the Dart side](https://www.youtube.com/watch?v=kWM6ZnTHwYk).
 
 ## Installation
 
@@ -126,7 +95,7 @@ Configure the consuming application's pubspec (or the workspace root pubspec):
 ```yaml
 hooks:
   user_defines:
-    dart_duckdb:
+    dart_duckdb2:
       native_build: auto # download first, compile if release asset is missing
       # linux_libc: musl
       # binary_repository: your-org/duckdb-dart # mobile release mirror
@@ -185,59 +154,11 @@ refuses to overwrite an existing release. For rebuilds, increment `release_tag`
 `repository` before using the publishing job. The workflow needs only the scoped
 GitHub Actions token with `contents: write` in that job; no personal token is needed.
 
-The original package is listed on [pub.dev](https://pub.dev/packages/dart_duckdb).
-The commands below select a hosted release, not this fork's Git branch. To use
-this fork now, use the Git dependency under [Why this fork?](#why-this-fork).
-Use the hosted version examples only after verifying that the desired release
-has been published.
-
-### For Flutter Projects
-
-Run this command:
-
-```bash
-flutter pub add dart_duckdb
-```
-
-This updates your `pubspec.yaml`:
-
-```yaml
-dependencies:
-  dart_duckdb: ^2.1.0 # after a compatible release is published; see fork Git setup above
-```
-
-### For Dart Projects
-
-Run this command:
-
-```bash
-dart pub add dart_duckdb
-```
-
-This updates your `pubspec.yaml`:
-
-```yaml
-dependencies:
-  dart_duckdb: ^2.1.0 # after a compatible release is published; see fork Git setup above
-```
-
-The build hook bundles the native library automatically.
-
-### Import it
-
-Now you can use the package:
-
-```dart
-import 'package:dart_duckdb/dart_duckdb.dart';
-```
-
----
-
 ## Getting Started
 
 ### Basic Usage
 
-Here's a simple example to start using DuckDB.dart:
+Here's a simple example to start using `dart_duckdb2`:
 
 ```dart
 Future<void> main() async {
@@ -328,13 +249,13 @@ Query CSV files directly:
   }
 ```
 
-Explore more examples in the [examples directory](https://github.com/tigereyelabs/duckdb-dart/tree/main/examples).
+Explore more examples in the [examples directory](https://github.com/richyo-codes/duckdb-dart/tree/native-assets/examples).
 
 ---
 
 ## Platform Support
 
-DuckDB.dart supports the following platforms:
+`dart_duckdb2` supports the following platforms:
 
 - 🍎 Apple (macOS, iOS)
 - 🤖 Android
@@ -365,56 +286,18 @@ For Flutter web builds, add the following to `web/index.html` inside the `<head>
   </script>
 ```
 
-See platform-specific details in the [Building Instructions](BUILDING.md)
+## API documentation
 
----
-
-API Documentation
-
-For detailed API information, visit the [API Documentation](https://pub.dev/documentation/dart_duckdb/latest/).
-
----
-
-If you have any questions, feedback or ideas, feel free to create an [issue](https://github.com/tigereyelabs/duckdb-dart/issues). If you enjoy this project, I'd appreciate your 🌟 on [GitHub](https://github.com/TigerEyeLabs/duckdb-dart).
-
----
-
-## FAQ
-
-**Q: Can it handle large datasets?**<br/>
-A: Yes, DuckDB excels at processing large datasets efficiently, including direct file queries.
-
-**Q: Is it production-ready?**<br/>
-A: Yes, built on the stable DuckDB engine, it's suitable for production use.
-
-**Q: How do I report a bug?**<br/>
-A: Open an issue on the GitHub issue tracker.
-
----
-
-## Sponsors
-
-DuckDB.dart is proudly Sponsored by [TigerEye <span style="font-size: 20px;">🐅</span>](https://www.tigereye.com/)
-
-<p align="center">
-<table>
-    <tbody>
-        <tr>
-            <td align="center">
-              <a href="https://www.tigereye.com/">
-                <img src="https://cdn.prod.website-files.com/653addd11146228383e8c898/657238e1116ae296dddecc7b_tigereye-logo.svg" alt="TigerEye Logo" width="200">
-              </a>
-            </td>
-        </tr>
-    </tbody>
-</table>
-</p>
-
-<p align="center">
-
----
+Start with the [public Dart library](lib/dart_duckdb2.dart) and the
+[API declarations](lib/src/api/). Run `dart doc` from this checkout to
+generate documentation for the fork.
 
 ## Contributing
+
+Target the [native-assets branch](https://github.com/richyo-codes/duckdb-dart/tree/native-assets)
+for changes to this distribution. Include a minimal reproduction or a
+regression test, the target platform, and the Dart and DuckDB versions.
+Reserve upstream reports for issues reproduced against the upstream package.
 
 New public APIs added for DuckDB 2.0 must be labeled **Experimental** in their
 Dart documentation and release notes until explicitly stabilized. Include tests
@@ -422,10 +305,13 @@ for successful operations, null and empty inputs, errors, resource cleanup, and
 platform limitations alongside each API. Experimental APIs may change between
 releases; exposing a feature does not imply native/Web parity.
 
-We'd love your contributions! Here's how to get started:
+## License
 
-1. Fork the repository.
-2. Create a new branch for your feature or bug fix.
-3. Make your changes and commit them with descriptive messages.
-4. Push your changes to your fork.
-5. Submit a pull request with a detailed description of your changes.
+The Dart bindings are distributed under the [MIT license](LICENSE).
+Copyright © 2024 TigerEyeLabs. Fork contributions © 2026 Richard Young.
+
+When distributing an app or CLI bundle, include the license and
+[third-party notices](THIRD_PARTY_NOTICES.md) with the shipped software.
+Check additional extensions and custom libraries for their own notices.
+
+DuckDB is a trademark of the DuckDB Foundation.

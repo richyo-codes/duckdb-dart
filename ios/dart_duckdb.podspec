@@ -5,13 +5,13 @@
 Pod::Spec.new do |s|
   s.name             = 'dart_duckdb'
   s.version          = File.read(File.join('..', 'pubspec.yaml')).match(/version:\s+(\d+\.\d+\.\d+)/)[1]
-  s.summary          = 'A new flutter plugin project.'
+  s.summary          = 'DuckDB bindings for Flutter maintained by richyo-codes.'
   s.description      = <<-DESC
-A new flutter plugin project.
+DuckDB bindings for Flutter maintained by richyo-codes.
                         DESC
-  s.homepage         = 'https://tigereye.com'
+  s.homepage         = 'https://github.com/richyo-codes/duckdb-dart/tree/native-assets'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Tigereye' => 'email@example.com' }
+  s.author           = 'Richard Young'
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*'
   s.dependency 'Flutter'

@@ -1,6 +1,6 @@
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options
-include: package:dart_duckdb/package.yaml
+include: package:dart_duckdb2/package.yaml
 
 
 analyzer:

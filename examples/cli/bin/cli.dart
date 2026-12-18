@@ -1,7 +1,7 @@
 import 'dart:isolate';
 
-import 'package:dart_duckdb/dart_duckdb.dart';
-import 'package:dart_duckdb/open.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/open.dart';
 
 void printUsersTable(String source, Connection con) async {
   print("[$source] RUN QUERY");

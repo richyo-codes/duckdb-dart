@@ -30,7 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  dart_duckdb:
+  dart_duckdb2:
     path: ../../
   path_provider: ^2.1.5
   file_picker: ^8.1.2

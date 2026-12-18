@@ -5,7 +5,7 @@ import 'dart:developer';
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:dart_duckdb/dart_duckdb.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
 import 'package:path/path.dart' as path;
 import 'package:test/test.dart';
 

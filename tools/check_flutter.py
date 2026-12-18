@@ -12,11 +12,11 @@ with tempfile.TemporaryDirectory(prefix='duckdb-flutter-smoke-') as temporary:
                     '--project-name=duckdb_native_smoke', '--no-pub', str(app)], check=True)
     pubspec = app / 'pubspec.yaml'
     pubspec.write_text(pubspec.read_text().replace(
-        'dependencies:\n', f'dependencies:\n  dart_duckdb:\n    path: {ROOT.as_posix()}\n', 1))
+        'dependencies:\n', f'dependencies:\n  dart_duckdb2:\n    path: {ROOT.as_posix()}\n', 1))
     tests = app / 'test'
     tests.mkdir(exist_ok=True)
     (tests / 'native_test.dart').write_text('''
-import 'package:dart_duckdb/dart_duckdb.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,6 +1,6 @@
-import 'package:dart_duckdb/src/api/connection.dart';
-import 'package:dart_duckdb/src/api/database.dart';
-import 'package:dart_duckdb/src/api/duckdb.dart';
+import 'package:dart_duckdb2/src/api/connection.dart';
+import 'package:dart_duckdb2/src/api/database.dart';
+import 'package:dart_duckdb2/src/api/duckdb.dart';
 
 /// Exists to satisfy the linter during static analysis.
 class DuckDBBase implements DuckDB {

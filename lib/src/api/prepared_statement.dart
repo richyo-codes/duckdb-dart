@@ -2,7 +2,7 @@
 
 import 'dart:async';
 
-import 'package:dart_duckdb/dart_duckdb.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
 
 /// An object reperesenting a DuckDB prepared statement
 ///

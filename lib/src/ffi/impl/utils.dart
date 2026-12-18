@@ -5,10 +5,10 @@ import 'dart:convert';
 import 'dart:ffi';
 import 'dart:typed_data';
 
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/duckdb_ffi.dart';
-import 'package:dart_duckdb/src/ffi/impl/implementation.dart';
-import 'package:dart_duckdb/src/types/interval.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb_ffi.dart';
+import 'package:dart_duckdb2/src/ffi/impl/implementation.dart';
+import 'package:dart_duckdb2/src/types/interval.dart';
 import 'package:ffi/ffi.dart';
 
 extension DuckdbVector on duckdb_vector {

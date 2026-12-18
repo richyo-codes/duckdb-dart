@@ -1,19 +1,19 @@
 import 'dart:ffi';
 import 'dart:typed_data';
 
-import 'package:dart_duckdb/dart_duckdb.dart';
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/impl/implementation.dart';
-import 'package:dart_duckdb/src/ffi/impl/utils.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/array_transformer.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/decimal_transformer.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/enum_transformer.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/list_transformer.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/map_transformer.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/struct_transformer.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/union_transformer.dart';
-import 'package:dart_duckdb/src/types/time.dart';
-import 'package:dart_duckdb/src/types/time_with_offset.dart';
+import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/impl/implementation.dart';
+import 'package:dart_duckdb2/src/ffi/impl/utils.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/array_transformer.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/decimal_transformer.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/enum_transformer.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/list_transformer.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/map_transformer.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/struct_transformer.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/union_transformer.dart';
+import 'package:dart_duckdb2/src/types/time.dart';
+import 'package:dart_duckdb2/src/types/time_with_offset.dart';
 import 'package:uuid/uuid_value.dart';
 
 typedef VectorTransformer<T> = T? Function(

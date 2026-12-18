@@ -1,9 +1,9 @@
 import 'dart:ffi';
 
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/impl/database_type_native.dart';
-import 'package:dart_duckdb/src/ffi/impl/implementation.dart';
-import 'package:dart_duckdb/src/ffi/impl/vector/transformer_registry.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/impl/database_type_native.dart';
+import 'package:dart_duckdb2/src/ffi/impl/implementation.dart';
+import 'package:dart_duckdb2/src/ffi/impl/vector/transformer_registry.dart';
 import 'package:ffi/ffi.dart';
 
 String enumTransformer(

@@ -1,10 +1,10 @@
 import 'dart:ffi';
 
-import 'package:dart_duckdb/src/ffi/duckdb.g.dart';
-import 'package:dart_duckdb/src/ffi/impl/database_type_native.dart';
-import 'package:dart_duckdb/src/ffi/impl/implementation.dart';
-import 'package:dart_duckdb/src/ffi/impl/utils.dart';
-import 'package:dart_duckdb/src/ffi/impl/value/value_creator.dart';
+import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
+import 'package:dart_duckdb2/src/ffi/impl/database_type_native.dart';
+import 'package:dart_duckdb2/src/ffi/impl/implementation.dart';
+import 'package:dart_duckdb2/src/ffi/impl/utils.dart';
+import 'package:dart_duckdb2/src/ffi/impl/value/value_creator.dart';
 
 class ListValueCreator<E> implements ValueCreator<List<E>> {
   final ValueCreator<E> _elementHandler;

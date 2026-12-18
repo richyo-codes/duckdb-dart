@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:dart_duckdb/src/api/column.dart';
-import 'package:dart_duckdb/src/api/database_type.dart';
+import 'package:dart_duckdb2/src/api/column.dart';
+import 'package:dart_duckdb2/src/api/database_type.dart';
 
 /// An object representing a DuckDB result set
 ///
