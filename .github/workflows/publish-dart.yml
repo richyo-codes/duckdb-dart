@@ -1,0 +1,32 @@
+name: Publish Dart package
+on:
+  push:
+    tags: ['dart-v*']
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.deleted == false
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check package tag and public mobile binaries
+        run: python3 tools/pin_native.py --check --verify-tag
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart pub publish --dry-run
+  test:
+    needs: verify
+    uses: ./.github/workflows/ci.yml
+  publish:
+    needs: test
+    runs-on: ubuntu-24.04
+    environment: pub.dev
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart pub publish --force
