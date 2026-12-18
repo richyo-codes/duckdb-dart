@@ -13,6 +13,9 @@ projects can build and run without installing Flutter.
 | Dart SDK | 3.10 or later in the 3.x series |
 | Development branch | `native-assets` |
 
+The Dart package version tracks changes to the wrapper API. Native releases
+identify the exact DuckDB version and a build revision, such as `native-v2.0.1-r1`.
+
 ## Use this fork
 
 For the hosted release, add `dart_duckdb2: ^2.1.0` to your dependencies.
@@ -98,9 +101,18 @@ hooks:
     dart_duckdb2:
       native_build: auto # download first, compile if release asset is missing
       # linux_libc: musl
+      # prebuilt_native_tag: native-v2.0.1-r2 # example mobile rebuild
       # binary_repository: your-org/duckdb-dart # mobile release mirror
       # library_path: /absolute/path/to/libduckdb.so # bundle a local binary
 ```
+
+The experimental `prebuilt_native_tag` accepts mobile rebuilds of the same
+DuckDB version. The hook verifies committed SHA-256 pins even for mirrors.
+For revisions without a committed pin, the first download trusts the release's
+checksum sidecar. Only select a repository and revision you trust. Subsequent
+builds can reuse the cached archive offline and verify it before extraction.
+If a cached archive fails verification, clear the corrupted cache entry before
+retrying. Desktop downloads always use the pinned upstream binaries.
 
 For an existing system installation, set `native_build: system`; no binary is
 downloaded or bundled, and the runtime loader must be able to find DuckDB.
@@ -137,22 +149,31 @@ This does not expose all new 2.0 types or the separate `duckdb_v2.h` API.
 DUCKDB_TEST_VERSION=v2.0.1 dart test test/ffi test/types test/api test/hooks
 ```
 
-### Native binary releases
+### Releasing the native binaries and Dart package
 
-`hook/native_config.json` defines the upstream version/commit, release tag, mobile
-repository and desktop checksums. The `Native binary release` GitHub Actions
-workflow builds Android and iOS on their supported hosts, checks architecture/SDK
-and Android 16 KB load alignment, then packages an archive,
-SHA-256 sidecar and provenance JSON for each target. A manual run builds CI
-artifacts by default. Enable its `publish` input, or push the matching
-`native-v*` tag, to upload a **draft** release after every build succeeds.
-
-Review and test the mobile artifacts before publishing the draft. Draft assets
-are not available to normal package consumers. Releases are immutable: the uploader
-refuses to overwrite an existing release. For rebuilds, increment `release_tag`
-(e.g. `native-v2.0.1-r2`) and keep the hook configuration in sync. Forks must update
-`repository` before using the publishing job. The workflow needs only the scoped
-GitHub Actions token with `contents: write` in that job; no personal token is needed.
+1. Review the engine commit, native tag and repository in `hook/native_config.json`.
+   A manual **Native binary release** run produces test artifacts only. Test
+   these on devices before tagging. The workflow checks Android architecture
+   and 16 KB alignment, iOS architecture and SDK, and packages license notices.
+   The Dart hook extracts each archive twice, including once offline. Both
+   copies must match the compiled library byte for byte.
+2. Push the exact configured tag (initially `native-v2.0.1-r1`) to build and
+   **publish a public GitHub release** after all five targets pass. Each archive
+   has a SHA-256 sidecar and provenance JSON. The workflow refuses to overwrite
+   a release. Increment the revision for rebuilds. After publication, CI
+   downloads all five targets anonymously, compares their checksums with the
+   original CI builds, then uploads a `native-pins-<tag>`
+   artifact containing the proposed `hook/native_config.json`. If this step
+   fails, check the public release before continuing to package publication.
+3. Run `python3 tools/pin_native.py` to download and verify all five archives
+   anonymously. Review and commit the resulting SHA-256 pins. Run
+   `python3 tools/pin_native.py --check` and `dart pub publish --dry-run`.
+4. Publish the first package version manually with `dart pub publish`.
+   For subsequent releases, configure [pub.dev automated publishing](https://dart.dev/tools/pub/automated-publishing)
+   for this repository, tag pattern `dart-v{{version}}` and the protected
+   GitHub environment `pub.dev`. Protect both release tag patterns.
+   Pushing `dart-v<pubspec version>` checks the tag, public archives and pins,
+   runs the dry run and CI suite, then publishes with OIDC.
 
 ## Getting Started
 

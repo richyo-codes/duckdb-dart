@@ -32,6 +32,12 @@ library overrides and build modes.
 
 ## 2.1.0
 
+- Read untyped SQL NULL columns as Dart null and expose their experimental
+  native `sqlNull` type in result metadata.
+- Publish mobile binaries on matching native tags. Verify public archives and
+  committed checksums before automated Dart releases.
+- Add the experimental `prebuilt_native_tag` mobile override and reuse verified
+  archives offline across concurrent builds.
 - Rename the independent fork to `dart_duckdb2`. The optional library override
   is available from `package:dart_duckdb2/open.dart`.
 - Include DuckDB and third-party notices in the package and mobile archives.
