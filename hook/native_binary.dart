@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -80,60 +81,92 @@ Future<List<int>> download(Uri uri) async {
 Future<File> obtainBinary({
   required Map<String, dynamic> config,
   required String target,
-  required String libraryName,
+  required File output,
   required Directory cache,
   String? repository,
+  String? tag,
+  Future<List<int>> Function(Uri) fetch = download,
 }) async {
-  final desktop =
-      (config['desktop'] as Map<String, dynamic>)[target]
-          as Map<String, dynamic>?;
-  late Uri url;
-  late String expected;
+  final desktop = (config['desktop'] as Map)[target] as Map?;
+  final version = config['duckdb_version'] as String;
+  final filename = 'duckdb-$version-$target.tar.gz';
+  final Uri url;
+  final String? pin;
   if (desktop != null) {
     url = Uri.parse(desktop['url'] as String);
-    expected = desktop['sha256'] as String;
+    pin = desktop['sha256'] as String;
   } else {
     final repo = repository ?? config['repository'] as String;
-    if (!RegExp(r'^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$').hasMatch(repo)) {
+    if (!RegExp(
+      r'^[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$',
+    ).hasMatch(repo)) {
       throw ArgumentError.value(
         repo,
         'binary_repository',
         'Expected owner/repository.',
       );
     }
-    final filename = 'duckdb-${config['duckdb_version']}-$target.tar.gz';
+    final release = tag ?? config['release_tag'] as String;
+    if (!RegExp(
+      '^native-${RegExp.escape(version)}'
+      r'-r[1-9][0-9]*$',
+    ).hasMatch(release)) {
+      throw ArgumentError.value(
+        release,
+        'prebuilt_native_tag',
+        'Expected native-$version-rN.',
+      );
+    }
     url = Uri.parse(
-      'https://github.com/$repo/releases/download/${config['release_tag']}/$filename',
+      'https://github.com/$repo/releases/download/$release/$filename',
     );
-    // Release assets are immutable. The publisher uploads this digest alongside
-    // each archive; desktop digests are pinned directly in native_config.json.
-    final checksum = String.fromCharCodes(
-      await download(Uri.parse('$url.sha256')),
-    );
-    expected = checksum.trim().split(RegExp(r'\s+')).first;
+    final mobile = config['mobile'] as Map?;
+    final pins = mobile?[release] as Map?;
+    pin = pins?[target] as String?;
+  }
+
+  // Keep revisions, mirrors and trust sources separate. Only the compressed
+  // archive is shared. Each build extracts verified bytes into its own output.
+  final key = sha256.convert(utf8.encode('$url|${pin ?? "sidecar"}'));
+  final entry = Directory('${cache.path}/$key');
+  final archive = File('${entry.path}/archive.tar.gz');
+  final hit = await archive.exists();
+  final String expected;
+  if (pin != null) {
+    expected = pin;
+  } else if (hit) {
+    expected = await File('${entry.path}/sha256').readAsString();
+  } else {
+    final checksum = utf8.decode(await fetch(Uri.parse('$url.sha256'))).trim();
+    expected = checksum.split(' ').first;
+    if (checksum != '$expected  $filename') {
+      throw const FormatException('Invalid DuckDB checksum filename.');
+    }
   }
   if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(expected)) {
     throw const FormatException('Invalid SHA-256 in native binary manifest.');
   }
-  final entry = Directory('${cache.path}/$target-$expected');
-  await entry.create(recursive: true);
-  final archive = File('${entry.path}/archive.tar.gz');
-  List<int> bytes;
-  if (await archive.exists()) {
-    bytes = await archive.readAsBytes();
-    if (sha256.convert(bytes).toString() != expected) {
-      bytes = await download(url);
-    }
-  } else {
-    bytes = await download(url);
-  }
+  final bytes = hit ? await archive.readAsBytes() : await fetch(url);
   verifyDigest(bytes, expected);
-  // Extract only the expected file, never arbitrary paths from an archive.
-  final contents = extractLibrary(bytes, libraryName);
-  final result = File('${entry.path}/$libraryName');
-  await result.writeAsBytes(contents, flush: true);
-  await archive.writeAsBytes(bytes, flush: true);
-  return result;
+  final contents = extractLibrary(bytes, output.uri.pathSegments.last);
+  if (!hit) {
+    await cache.create(recursive: true);
+    final staging = await cache.createTemp('download-');
+    try {
+      await File('${staging.path}/archive.tar.gz').writeAsBytes(bytes);
+      await File('${staging.path}/sha256').writeAsString(expected);
+      try {
+        await staging.rename(entry.path);
+      } on FileSystemException {
+        // A concurrent build can win the rename on the same filesystem.
+        if (!await archive.exists()) rethrow;
+        verifyDigest(await archive.readAsBytes(), expected);
+      }
+    } finally {
+      if (await staging.exists()) await staging.delete(recursive: true);
+    }
+  }
+  return output.writeAsBytes(contents, flush: true);
 }
 
 void verifyDigest(List<int> bytes, String expected) {

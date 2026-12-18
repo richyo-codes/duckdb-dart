@@ -68,6 +68,9 @@ Future<void> main(List<String> args) async {
       );
     }
 
+    // Use one filename across architectures, particularly iOS device/simulator.
+    final bundled = File.fromUri(input.outputDirectory.resolve(libraryName));
+    await bundled.parent.create(recursive: true);
     File library;
     if (localPath is String) {
       library = File(localPath);
@@ -86,7 +89,8 @@ Future<void> main(List<String> args) async {
         binary: () => obtainBinary(
           config: config,
           target: target,
-          libraryName: libraryName,
+          output: bundled,
+          tag: input.userDefines['prebuilt_native_tag'] as String?,
           cache: Directory.fromUri(
             input.outputDirectoryShared.resolve('binaries/'),
           ),
@@ -94,10 +98,7 @@ Future<void> main(List<String> args) async {
         ),
       );
     }
-    // Use one filename across architectures, particularly iOS device/simulator.
-    final bundled = File.fromUri(input.outputDirectory.resolve(libraryName));
-    await bundled.parent.create(recursive: true);
-    await library.copy(bundled.path);
+    if (library.path != bundled.path) await library.copy(bundled.path);
     output.assets.code.add(
       CodeAsset(
         package: input.packageName,

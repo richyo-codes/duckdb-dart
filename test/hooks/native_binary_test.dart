@@ -8,6 +8,109 @@ import 'package:test/test.dart';
 import '../../hook/native_binary.dart';
 
 void main() {
+  group('mobile archive cache', () {
+    late Directory root;
+    late Directory cache;
+    late Map<String, dynamic> config;
+    final archive = Archive()
+      ..addFile(ArchiveFile('libduckdb.so', 3, [1, 2, 3]));
+    final bytes = const GZipEncoder().encode(TarEncoder().encode(archive));
+    final digest = sha256.convert(bytes).toString();
+    const tag = 'native-v2.0.1-r1';
+    const target = 'android-arm64';
+    final requests = <Uri>[];
+    Future<List<int>> fetch(Uri url) async {
+      requests.add(url);
+      if (url.path.endsWith('.sha256')) {
+        return '$digest  duckdb-v2.0.1-$target.tar.gz\n'.codeUnits;
+      }
+      return bytes;
+    }
+
+    Future<File> obtain({
+      String? revision,
+      String? mirror,
+      String build = 'out',
+    }) async {
+      final output = File('${root.path}/$build/libduckdb.so');
+      await output.parent.create(recursive: true);
+      return obtainBinary(
+        config: config,
+        target: target,
+        output: output,
+        cache: cache,
+        tag: revision,
+        repository: mirror,
+        fetch: fetch,
+      );
+    }
+
+    setUp(() async {
+      root = await Directory.systemTemp.createTemp('duckdb-test-');
+      cache = Directory('${root.path}/cache');
+      requests.clear();
+      config = {
+        'desktop': {},
+        'repository': 'owner/repo',
+        'release_tag': tag,
+        'duckdb_version': 'v2.0.1',
+        'mobile': {
+          tag: {target: digest},
+        },
+      };
+    });
+    tearDown(() => root.delete(recursive: true));
+
+    test('uses pinned digest and rejects cache tampering offline', () async {
+      await obtain();
+      expect(
+        requests.single.path,
+        endsWith('/$tag/duckdb-v2.0.1-$target.tar.gz'),
+      );
+      expect(await (await obtain()).readAsBytes(), [1, 2, 3]);
+      final entry = await cache.list().single;
+      await File('${entry.path}/archive.tar.gz').writeAsBytes([0]);
+      await expectLater(obtain(), throwsFormatException);
+      expect(requests, hasLength(1));
+    });
+
+    test(
+      'compatible overrides cache their checksum separately by mirror',
+      () async {
+        const revision = 'native-v2.0.1-r2';
+        await obtain(revision: revision);
+        await obtain(revision: revision);
+        expect(requests, hasLength(2));
+        expect(requests.first.path, contains('/$revision/'));
+        await obtain(revision: revision, mirror: 'other/repo');
+        expect(requests, hasLength(4));
+        expect(requests.last.path, startsWith('/other/repo/'));
+      },
+    );
+
+    test('rejects invalid versions and paths before download', () async {
+      for (final revision in [
+        'native-v2.1.0-r1',
+        '$tag/../bad',
+        'native-v2.0.1-r0',
+      ]) {
+        await expectLater(obtain(revision: revision), throwsArgumentError);
+      }
+      await expectLater(obtain(mirror: '../repo'), throwsArgumentError);
+      expect(requests, isEmpty);
+    });
+
+    test('concurrent builds share one complete entry', () async {
+      final outputs = await Future.wait([
+        obtain(build: 'a'),
+        obtain(build: 'b'),
+      ]);
+      for (final output in outputs) {
+        expect(await output.readAsBytes(), [1, 2, 3]);
+      }
+      expect(await cache.list().length, 1);
+    });
+  });
   test('auto prefers binary and builds only when release is missing', () async {
     var builds = 0;
     Future<File> source() async {
