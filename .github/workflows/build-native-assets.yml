@@ -10,6 +10,8 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-24.04
+    env:
+      NDK_VERSION: '30.0.16248370' # r30 LTS
     strategy:
       fail-fast: false
       matrix:
@@ -18,16 +20,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install NDK
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'ndk;28.2.13676358' > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get
       - name: Build shared library
         run: |
-          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
           dart tools/build_native.dart --target '${{ matrix.target }}' --output build/native --jobs 2
       - name: Inspect ELF architecture and load alignment
         run: |
-          "$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h -l build/native/libduckdb.so
+          "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf" -h -l build/native/libduckdb.so
       - name: Package binary and checksum
         run: python3 tools/package_native.py --target '${{ matrix.target }}' --library-dir build/native --output dist
       - name: Verify extraction and offline reuse with the Dart hook
