@@ -112,9 +112,19 @@ checksums pinned in `hook/native_config.json`. Linux defaults to glibc; set
 `linux_libc: musl` for Alpine/musl targets. Android supports arm64/x64. iOS supports
 arm64 devices and arm64/x64 simulators (minimum iOS 13).
 
-Mobile archives come from the configured GitHub native-binary release. The first
-`native-v2.0.1-r1` release must be built and published before the default mobile
-binary mode can work. Use `native_build: auto` to try the tagged binary first and
+Android and iOS builds download [DuckDB 2.0.1 mobile binaries](https://github.com/richyo-codes/duckdb-dart/releases/tag/native-v2.0.1-r1)
+by default. The hook verifies each archive against the SHA-256 digest in the
+package.
+
+Flutter's default Android release targets include 32-bit ARM. DuckDB ships
+only for 64-bit Android, so select the supported targets explicitly.
+
+```sh
+flutter build apk --release --target-platform android-arm64,android-x64
+flutter build appbundle --release --target-platform android-arm64,android-x64
+```
+
+Use `native_build: auto` to try the tagged binary first and
 compile the pinned source when its archive or checksum asset returns HTTP 404.
 This requires the source toolchain for the target. `binary` remains strict;
 `source` always compiles. Network, authentication, checksum, and extraction errors

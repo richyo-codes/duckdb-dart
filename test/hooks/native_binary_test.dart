@@ -210,7 +210,13 @@ void main() {
       expect(binaryTarget(OS.windows, Architecture.x64), 'windows-x64');
       expect(
         () => binaryTarget(OS.android, Architecture.arm),
-        throwsUnsupportedError,
+        throwsA(
+          isA<UnsupportedError>().having(
+            (error) => error.message,
+            'message',
+            contains('--target-platform android-arm64,android-x64'),
+          ),
+        ),
       );
       expect(
         () => binaryTarget(OS.iOS, Architecture.x64),

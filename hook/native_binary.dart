@@ -30,6 +30,12 @@ String binaryTarget(
   bool simulator = false,
   Object linuxLibc = 'glibc',
 }) {
+  if (os == OS.android && arch == Architecture.arm) {
+    throw UnsupportedError(
+      'DuckDB does not support 32-bit Android ARM. Build the APK or app '
+      'bundle with --target-platform android-arm64,android-x64.',
+    );
+  }
   if (arch != Architecture.x64 && arch != Architecture.arm64) {
     throw UnsupportedError(
       'No DuckDB binary for $os/$arch. Supported architectures are x64 and arm64.',
