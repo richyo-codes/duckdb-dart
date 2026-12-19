@@ -18,33 +18,61 @@ identify the exact DuckDB version and a build revision, such as `native-v2.0.1-r
 
 ## Use this fork
 
-For the hosted release, add `dart_duckdb2: ^2.1.0` to your dependencies.
-Until it is available, use the Git dependency below and pin a reviewed commit
-for reproducible builds.
+Add the fork to your application's `pubspec.yaml`. Before the hosted
+release is available, also configure the local override below.
 
 ```yaml
 dependencies:
-  dart_duckdb2:
-    git:
-      url: https://github.com/richyo-codes/duckdb-dart.git
-      ref: native-assets
+  dart_duckdb2: ^2.1.0
 ```
 
 ### Migrating from dart_duckdb
 
-Replace the [original package](https://pub.dev/packages/dart_duckdb) in
-`dependencies` and rename any `hooks.user_defines.dart_duckdb` key to
-`dart_duckdb2`. Run `dart pub get` or `flutter pub get` and update imports.
+Replace the [original package](https://pub.dev/packages/dart_duckdb) with
+the dependency above. Pub checks the package name in the target repository.
+An override for `dart_duckdb` cannot point to a checkout named `dart_duckdb2`.
 
-```dart
-import 'package:dart_duckdb2/dart_duckdb2.dart';
-// For explicit runtime library overrides only
-import 'package:dart_duckdb2/open.dart';
+| Where | Old | New |
+| --- | --- | --- |
+| Main import or export | `package:dart_duckdb/dart_duckdb.dart` | `package:dart_duckdb2/dart_duckdb2.dart` |
+| Explicit library overrides | `package:dart_duckdb/open.dart` | `package:dart_duckdb2/open.dart` |
+| Native build settings | `hooks.user_defines.dart_duckdb` | `hooks.user_defines.dart_duckdb2` |
+
+The `duckdb` getter and query API keep their existing names. Update any
+adapters that exchange database handles or connections with your app so
+they use the same binding package.
+
+### Test a checkout before release
+
+With the app and `duckdb-dart` in sibling directories, add this entry to
+the app's [`pubspec_overrides.yaml`](https://dart.dev/tools/pub/dependencies#dependency-overrides).
+Keep local paths out of version control.
+
+```yaml
+dependency_overrides:
+  dart_duckdb2:
+    path: ../duckdb-dart
+  # Uncomment if you also have a Drift adapter migrated to dart_duckdb2.
+  # drift_duckdb:
+  #   path: ../drift_duckdb
 ```
 
-The `duckdb` getter and query API keep their existing names. Packages that
-exchange database handles or connection types must use the same binding
-package throughout the application.
+For a shared test build, you can point the override at Git once a commit
+declaring `name: dart_duckdb2` is available on the remote. Replace the
+placeholder with that commit's full SHA.
+
+```yaml
+dependency_overrides:
+  dart_duckdb2:
+    git:
+      url: https://github.com/richyo-codes/duckdb-dart.git
+      ref: <commit-sha>
+```
+
+Run `dart pub get` and check `dart pub deps --style=compact` for any dependency
+still pulling in `dart_duckdb`. Use `flutter pub` for Flutter apps. Once the
+fork and any required adapters are available from your configured sources,
+remove their overrides, resolve dependencies again, and rerun your tests.
 
 ## Why this fork?
 
