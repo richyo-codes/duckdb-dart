@@ -58,3 +58,20 @@ jobs:
         with:
           channel: stable
       - run: python3 tools/check_flutter.py
+  mobile-consumer:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: android
+            os: ubuntu-24.04
+          - platform: ios
+            os: macos-15
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: python3 tools/check_mobile.py ${{ matrix.platform }}
