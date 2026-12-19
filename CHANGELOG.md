@@ -32,6 +32,9 @@ library overrides and build modes.
 
 ## 2.1.0
 
+- Pin the verified [DuckDB 2.0.1 mobile binaries](https://github.com/richyo-codes/duckdb-dart/releases/tag/native-v2.0.1-r1)
+  for Android, iOS devices and iOS simulators. For Android releases, use
+  `--target-platform android-arm64,android-x64` to exclude 32-bit ARM.
 - Add experimental native `Appender.appendTypedColumns()` and `ConstantColumn`
   for batch writes with numeric arrays, timestamp ticks, repeated metadata and
   optional per-column null masks. Report appender creation errors immediately.

@@ -1,7 +1,7 @@
 name: dart_duckdb2
 description: Independent fork of dart_duckdb for standalone Dart and Flutter with DuckDB 2.x, native assets and typed column reads.
 version: 2.1.0
-homepage: https://github.com/richyo-codes/duckdb-dart/tree/native-assets
+homepage: https://github.com/richyo-codes/duckdb-dart/tree/main
 repository: https://github.com/richyo-codes/duckdb-dart
 
 environment:

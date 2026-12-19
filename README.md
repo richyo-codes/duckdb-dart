@@ -1,6 +1,6 @@
 # dart_duckdb2
 
-**Independent fork maintained by Richard Young** · [Source](https://github.com/richyo-codes/duckdb-dart/tree/native-assets) · [Changelog](CHANGELOG.md) · [Examples](examples/) · [MIT license](LICENSE)
+**Independent fork maintained by Richard Young** · [Source](https://github.com/richyo-codes/duckdb-dart/tree/main) · [Changelog](CHANGELOG.md) · [Examples](https://github.com/richyo-codes/duckdb-dart/tree/main/examples) · [MIT license](LICENSE)
 
 Run analytical SQL in a Dart CLI, a server process, or a Flutter app.
 The same Dart import works across these environments. Standalone Dart
@@ -11,15 +11,14 @@ projects can build and run without installing Flutter.
 | Dart package | `dart_duckdb2` 2.1.0 |
 | Native engine | DuckDB 2.0.1 |
 | Dart SDK | 3.10 or later in the 3.x series |
-| Development branch | `native-assets` |
+| Development branch | `main` |
 
 The Dart package version tracks changes to the wrapper API. Native releases
 identify the exact DuckDB version and a build revision, such as `native-v2.0.1-r1`.
 
 ## Use this fork
 
-Add the fork to your application's `pubspec.yaml`. Before the hosted
-release is available, also configure the local override below.
+Add the fork to your application's `pubspec.yaml`.
 
 ```yaml
 dependencies:
@@ -42,7 +41,7 @@ The `duckdb` getter and query API keep their existing names. Update any
 adapters that exchange database handles or connections with your app so
 they use the same binding package.
 
-### Test a checkout before release
+### Test a local checkout
 
 With the app and `duckdb-dart` in sibling directories, add this entry to
 the app's [`pubspec_overrides.yaml`](https://dart.dev/tools/pub/dependencies#dependency-overrides).
@@ -57,9 +56,8 @@ dependency_overrides:
   #   path: ../drift_duckdb
 ```
 
-For a shared test build, you can point the override at Git once a commit
-declaring `name: dart_duckdb2` is available on the remote. Replace the
-placeholder with that commit's full SHA.
+For a shared test build, replace the placeholder below with the full SHA
+of a commit that declares `name: dart_duckdb2`.
 
 ```yaml
 dependency_overrides:
@@ -515,7 +513,7 @@ Query CSV files directly:
   }
 ```
 
-Explore more examples in the [examples directory](https://github.com/richyo-codes/duckdb-dart/tree/native-assets/examples).
+Explore more examples in the [examples directory](https://github.com/richyo-codes/duckdb-dart/tree/main/examples).
 
 ---
 
@@ -560,7 +558,7 @@ generate documentation for the fork.
 
 ## Contributing
 
-Target the [native-assets branch](https://github.com/richyo-codes/duckdb-dart/tree/native-assets)
+Target the [main branch](https://github.com/richyo-codes/duckdb-dart/tree/main)
 for changes to this distribution. Include a minimal reproduction or a
 regression test, the target platform, and the Dart and DuckDB versions.
 Reserve upstream reports for issues reproduced against the upstream package.
