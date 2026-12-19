@@ -77,7 +77,7 @@ def main():
     notes.write_text(f'DuckDB {CONFIG["duckdb_version"]}\n\n'
                      f'Upstream commit: {CONFIG["duckdb_commit"]}\n'
                      f'Packaging commit: {os.environ["GITHUB_SHA"]}\n\n'
-                     'Android: arm64, x64 (NDK r28, API 21, 16 KB load alignment).\n'
+                     'Android: arm64, x64 (NDK r30 LTS, API 21, 16 KB load alignment).\n'
                      'iOS: arm64 device; arm64 and x64 simulators (minimum iOS 13).\n'
                      'Desktop archives are downloaded directly from DuckDB.\n')
     subprocess.run(['gh', 'release', 'create', tag, '--repo', repository,
