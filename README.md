@@ -210,6 +210,15 @@ DUCKDB_TEST_VERSION=v2.0.1 dart test test/ffi test/types test/api test/hooks
    GitHub environment `pub.dev`. Protect both release tag patterns.
    Pushing `dart-v<pubspec version>` checks the tag, public archives and pins,
    runs the dry run and CI suite, then publishes with OIDC.
+5. The workflow compares the hosted archive to the tagged commit and creates
+   a GitHub Release from the matching changelog section. A rerun skips the
+   pub.dev upload if the exact version already exists. A mismatch stops the run.
+
+For a manual pub.dev publication that predates the tag workflow, update
+`.github/dart-release.json` on `main` with the full publication commit and
+the SHA-256 digest of the hosted archive. This path verifies the published
+files and creates the missing tag and GitHub Release without uploading to
+pub.dev. Use it only for the current stable release, which becomes Latest.
 
 ## Getting Started
 

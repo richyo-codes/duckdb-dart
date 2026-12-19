@@ -2,24 +2,39 @@ name: Publish Dart package
 on:
   push:
     tags: ['dart-v*']
+    # A release record on main can only announce a verified manual publication.
+    branches: [main]
+    paths: ['.github/dart-release.json']
 permissions:
   contents: read
+concurrency: dart-package-release
 jobs:
   verify:
     if: github.event.deleted == false
     runs-on: ubuntu-24.04
+    outputs:
+      published: ${{ steps.registry.outputs.published }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Check package tag and public mobile binaries
+        if: github.ref_type == 'tag'
         run: python3 tools/pin_native.py --check --verify-tag
+      - name: Check pub.dev and validate release notes
+        id: registry
+        run: python3 tools/dart_release.py check
       - uses: dart-lang/setup-dart@v1
-      - run: dart pub get
-      - run: dart pub publish --dry-run
+        if: steps.registry.outputs.published == 'false'
+      - if: steps.registry.outputs.published == 'false'
+        run: dart pub get && dart pub publish --dry-run
   test:
     needs: verify
+    if: github.ref_type == 'tag'
     uses: ./.github/workflows/ci.yml
   publish:
-    needs: test
+    needs: [verify, test]
+    if: github.ref_type == 'tag' && needs.verify.outputs.published == 'false'
     runs-on: ubuntu-24.04
     environment: pub.dev
     permissions:
@@ -30,3 +45,20 @@ jobs:
       - uses: dart-lang/setup-dart@v1
       - run: dart pub get
       - run: dart pub publish --force
+  release:
+    needs: [verify, test, publish]
+    if: >-
+      !cancelled() && needs.verify.result == 'success' &&
+      (github.ref == 'refs/heads/main' || needs.test.result == 'success') &&
+      (needs.verify.outputs.published == 'true' || needs.publish.result == 'success')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Verify public package files and create GitHub Release
+        run: python3 tools/dart_release.py release
+        env:
+          GH_TOKEN: ${{ github.token }}
