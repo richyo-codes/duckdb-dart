@@ -48,7 +48,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('platform', choices=['android', 'ios'])
     platform = parser.parse_args().platform
-    version = json.loads((ROOT / 'hook/native_config.json').read_text())['duckdb_version']
+    version = json.loads((ROOT / 'src/native_config.json').read_text())['duckdb_version']
     with tempfile.TemporaryDirectory(prefix='duckdb-mobile-') as tmp:
         app = Path(tmp)
         subprocess.run(['flutter', 'create', '--empty', '--no-pub', '--platforms', platform,

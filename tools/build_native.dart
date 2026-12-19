@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import '../hook/native_source.dart';
+import '../src/native_source.dart';
 
 Future<void> main(List<String> args) async {
   try {
@@ -21,7 +21,7 @@ Future<void> main(List<String> args) async {
     final config =
         jsonDecode(
               await File.fromUri(
-                Platform.script.resolve('../hook/native_config.json'),
+                Platform.script.resolve('../src/native_config.json'),
               ).readAsString(),
             )
             as Map<String, dynamic>;

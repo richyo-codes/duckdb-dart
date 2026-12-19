@@ -106,7 +106,7 @@ SDK works; no Flutter SDK or manually installed DuckDB is needed for CLI/server
 applications. Deploy the entire CLI bundle, including its native libraries.
 
 Desktop x64/arm64 binaries come from the official DuckDB release, with SHA-256
-checksums pinned in `hook/native_config.json`. Linux defaults to glibc; set
+checksums pinned in `src/native_config.json`. Linux defaults to glibc; set
 `linux_libc: musl` for Alpine/musl targets. Android supports arm64/x64. iOS supports
 arm64 devices and arm64/x64 simulators (minimum iOS 13).
 
@@ -158,7 +158,7 @@ downloaded or bundled, and the runtime loader must be able to find DuckDB.
 ### Building DuckDB from source (Android, iOS, and Linux)
 
 Set `native_build: source` to build the pinned upstream commit using the same
-`hook/native_source.dart` module as the `tools/build_native.dart` CLI. This requires Dart, Git, CMake, Ninja,
+`src/native_source.dart` module as the `tools/build_native.dart` CLI. This requires Dart, Git, CMake, Ninja,
 and Android NDK r28+ (`ANDROID_NDK_HOME`) or macOS with Xcode for iOS. Source and
 build outputs live in the hook output directory, outside the package source.
 Linux x64/arm64 source builds run on a matching native Linux host and require
@@ -187,7 +187,7 @@ DUCKDB_TEST_VERSION=v2.0.1 dart test test/ffi test/types test/api test/hooks
 
 ### Releasing the native binaries and Dart package
 
-1. Review the engine commit, native tag and repository in `hook/native_config.json`.
+1. Review the engine commit, native tag and repository in `src/native_config.json`.
    A manual **Native binary release** run produces test artifacts only. Test
    these on devices before tagging. The workflow checks Android architecture
    and 16 KB alignment, iOS architecture and SDK, and packages license notices.
@@ -199,7 +199,7 @@ DUCKDB_TEST_VERSION=v2.0.1 dart test test/ffi test/types test/api test/hooks
    a release. Increment the revision for rebuilds. After publication, CI
    downloads all five targets anonymously, compares their checksums with the
    original CI builds, then uploads a `native-pins-<tag>`
-   artifact containing the proposed `hook/native_config.json`. If this step
+   artifact containing the proposed `src/native_config.json`. If this step
    fails, check the public release before continuing to package publication.
 3. Run `python3 tools/pin_native.py` to download and verify all five archives
    anonymously. Review and commit the resulting SHA-256 pins. Run

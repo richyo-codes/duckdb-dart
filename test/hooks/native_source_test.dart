@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 
-import '../../hook/native_source.dart';
+import '../../src/native_source.dart';
 
 void main() {
   late Directory output;

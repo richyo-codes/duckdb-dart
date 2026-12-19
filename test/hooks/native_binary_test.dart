@@ -5,7 +5,7 @@ import 'package:code_assets/code_assets.dart';
 import 'package:crypto/crypto.dart';
 import 'package:test/test.dart';
 
-import '../../hook/native_binary.dart';
+import '../../src/native_binary.dart';
 
 void main() {
   group('mobile archive cache', () {

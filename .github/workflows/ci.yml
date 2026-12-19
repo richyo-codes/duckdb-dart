@@ -29,7 +29,7 @@ jobs:
         run: |
           import json, os
           from pathlib import Path
-          version = json.loads(Path('hook/native_config.json').read_text())['duckdb_version']
+          version = json.loads(Path('src/native_config.json').read_text())['duckdb_version']
           with open(os.environ['GITHUB_ENV'], 'a') as output:
               output.write(f'DUCKDB_TEST_VERSION={version}\n')
       - name: Test downloaded code asset without a system DuckDB installation

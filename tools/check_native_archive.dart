@@ -5,7 +5,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 
-import '../hook/native_binary.dart';
+import '../src/native_binary.dart';
 
 Future<void> main(List<String> args) async {
   if (args.length != 3) {
@@ -15,7 +15,7 @@ Future<void> main(List<String> args) async {
   }
   final [target, dist, build] = args;
   final config =
-      jsonDecode(await File('hook/native_config.json').readAsString())
+      jsonDecode(await File('src/native_config.json').readAsString())
           as Map<String, dynamic>;
   // A manual rebuild may have different bytes than an already pinned release.
   // Check this build's own sidecar before a new pin exists.

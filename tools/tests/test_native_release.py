@@ -30,6 +30,13 @@ def elf_fixture(alignment=16384, machine=183):
 
 
 class NativeReleaseTest(unittest.TestCase):
+    def test_pub_hook_directory_contains_only_entrypoints(self):
+        # The pub.dev server rejects helper files that pass a local dry run.
+        hooks = ROOT / 'hook'
+        files = {p.relative_to(hooks).as_posix() for p in hooks.rglob('*') if p.is_file()}
+        self.assertIn('build.dart', files)
+        self.assertFalse(files - {'build.dart', 'link.dart'}, files)
+
     def test_native_release_requires_matching_tag_push_and_repository(self):
         with patch.dict(os.environ, GITHUB_REF='refs/tags/' + CONFIG['release_tag'],
                         GITHUB_EVENT_NAME='push', GITHUB_REPOSITORY=CONFIG['repository']):

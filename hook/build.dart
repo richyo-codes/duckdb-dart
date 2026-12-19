@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 
-import 'native_binary.dart';
-import 'native_source.dart';
+import '../src/native_binary.dart';
+import '../src/native_source.dart';
 
 Future<void> main(List<String> args) async {
   await build(args, (input, output) async {
     if (!input.config.buildCodeAssets) return;
-    final configFile = input.packageRoot.resolve('hook/native_config.json');
+    final configFile = input.packageRoot.resolve('src/native_config.json');
     final config =
         jsonDecode(await File.fromUri(configFile).readAsString())
             as Map<String, dynamic>;
@@ -59,7 +59,7 @@ Future<void> main(List<String> args) async {
     );
     Future<File> source() async {
       output.dependencies.add(
-        input.packageRoot.resolve('hook/native_source.dart'),
+        input.packageRoot.resolve('src/native_source.dart'),
       );
       return buildNativeSource(
         config: config,

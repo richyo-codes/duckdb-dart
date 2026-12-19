@@ -51,5 +51,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: native-pins-${{ github.ref_name }}
-          path: hook/native_config.json
+          path: src/native_config.json
           if-no-files-found: error

@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG = json.loads((ROOT / 'hook/native_config.json').read_text())
+CONFIG = json.loads((ROOT / 'src/native_config.json').read_text())
 MOBILE_TARGETS = ('android-arm64', 'android-x64', 'ios-arm64',
                   'ios-simulator-arm64', 'ios-simulator-x64')
 

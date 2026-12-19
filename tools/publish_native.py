@@ -48,7 +48,7 @@ def check_tag():
     if not re.fullmatch(rf'native-{version}-r[1-9][0-9]*', tag):
         raise ValueError('Native release tag must identify the pinned DuckDB version.')
     if os.environ['GITHUB_REPOSITORY'] != CONFIG['repository']:
-        raise ValueError('Update hook/native_config.json repository before publishing from a fork.')
+        raise ValueError('Update src/native_config.json repository before publishing from a fork.')
     if os.environ.get('GITHUB_EVENT_NAME') != 'push' or os.environ.get('GITHUB_REF') != f'refs/tags/{tag}':
         raise ValueError('Only a push of the configured native tag can publish.')
 

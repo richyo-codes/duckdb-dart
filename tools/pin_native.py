@@ -33,7 +33,7 @@ def public_pins(directory):
     return pins
 
 
-def sync_pins(check, path=ROOT / 'hook/native_config.json'):
+def sync_pins(check, path=ROOT / 'src/native_config.json'):
     tag = CONFIG['release_tag']
     recorded = CONFIG.get('mobile', {}).get(tag, {})
     if check and set(recorded) != set(MOBILE_TARGETS):
