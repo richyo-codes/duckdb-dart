@@ -32,6 +32,9 @@ library overrides and build modes.
 
 ## 2.1.0
 
+- Add experimental native `Appender.appendTypedColumns()` and `ConstantColumn`
+  for batch writes with numeric arrays, timestamp ticks, repeated metadata and
+  optional per-column null masks. Report appender creation errors immediately.
 - Add experimental native `ResultSet.copyTypedColumns()` and `TypedColumns`.
   Copy numeric and timestamp columns in any order, with separate SQL NULL
   tracking. The two-column convenience method still rejects NULLs.

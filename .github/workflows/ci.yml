@@ -36,7 +36,7 @@ jobs:
         run: dart test test/ffi test/types test/api test/hooks --reporter expanded
       - name: Test DuckDB 2.0 features in an AOT bundle
         if: matrix.sdk == 'stable'
-        run: dart test test/ffi/duckdb_2_features_test.dart test/ffi/numeric_columns_test.dart --compiler cli --reporter expanded
+        run: dart test test/ffi/duckdb_2_features_test.dart test/ffi/numeric_columns_test.dart test/ffi/typed_appender_test.dart --compiler cli --reporter expanded
       - name: Build standalone CLI bundle
         run: dart build cli --target=tools/native_smoke.dart
       - name: Run standalone CLI bundle

@@ -1,4 +1,17 @@
-/// An open DuckDB database using `dart:ffi`.
+import 'dart:typed_data';
+
+import 'package:meta/meta.dart';
+
+/// Experimental value repeated for every row in an [Appender.appendTypedColumns] batch.
+@experimental
+final class ConstantColumn {
+  const ConstantColumn(this.value);
+
+  /// An int, double, String or null matching the destination column.
+  final Object? value;
+}
+
+/// Writes rows to a DuckDB table.
 abstract class Appender {
   /// The native appender handle from DuckDB.
   ///
@@ -18,6 +31,30 @@ abstract class Appender {
   /// @throws DuckDBException if a value of this type was not expected
   /// in the appender's current state.
   void append(Object? value);
+
+  /// Appends a batch in table column order. Experimental and native-only.
+  ///
+  /// Pass equal-length typed lists matching the destination widths, e.g.
+  /// Int64List for BIGINT or raw timestamp ticks, Float64List for DOUBLE.
+  /// Signed and unsigned integers through 64 bits, FLOAT and DOUBLE are
+  /// supported. [ConstantColumn] repeats a matching number, VARCHAR string,
+  /// or SQL NULL. Supply [rowCount] when every column is constant.
+  ///
+  /// Optional [nullMasks] map column indices to one byte per row. A nonzero
+  /// byte writes SQL NULL instead of the input value. Inputs are copied
+  /// synchronously and may be reused after the call.
+  ///
+  /// Call [flush] before switching between row and batch writes and before
+  /// [dispose] to observe constraint failures. Wrap the batch in an explicit
+  /// transaction if all rows must succeed or fail together.
+  @experimental
+  void appendTypedColumns(
+    List<Object> columns, {
+    int? rowCount,
+    Map<int, Uint8List> nullMasks = const {},
+  }) {
+    throw UnsupportedError('Typed ingestion requires native DuckDB.');
+  }
 
   /// Marks the end of the current row.
   ///

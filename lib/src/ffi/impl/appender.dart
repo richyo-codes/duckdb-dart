@@ -15,9 +15,11 @@ class _FinalizableAppender extends FinalizablePart {
   void dispose() {
     /// close, flush, free memory
     _bindings.duckdb_appender_destroy(_handle);
-    _handle.free();
+    calloc.free(_handle);
   }
 }
+
+enum _AppendMode { idle, rows, columns }
 
 class AppenderImpl extends Appender {
   final _FinalizableAppender _finalizable;
@@ -29,9 +31,10 @@ class AppenderImpl extends Appender {
   Pointer<duckdb_appender> get handle => _finalizable._handle;
 
   bool _isClosed = false;
+  _AppendMode _mode = _AppendMode.idle;
 
   AppenderImpl._(this._bindings, Pointer<duckdb_appender> handle)
-      : _finalizable = _FinalizableAppender(_bindings, handle) {
+    : _finalizable = _FinalizableAppender(_bindings, handle) {
     _finalizer.attach(this, _finalizable, detach: this);
   }
 
@@ -40,19 +43,51 @@ class AppenderImpl extends Appender {
     String table,
     String? schema,
   ) {
-    final outAppender = allocate<duckdb_appender>();
+    final bindings = (duckdb as DuckDB).bindings;
+    return using((arena) {
+      final name = table.toNativeUtf8(allocator: arena).cast<Char>();
+      final namespace =
+          schema?.toNativeUtf8(allocator: arena).cast<Char>() ?? nullptr;
+      final out = calloc<duckdb_appender>();
+      final status = bindings.duckdb_appender_create(
+        (connection.handle as Pointer<duckdb_connection>).value,
+        namespace,
+        name,
+        out,
+      );
+      if (status == duckdb_state.DuckDBError) {
+        try {
+          throw _appenderError(bindings, out.value);
+        } finally {
+          bindings.duckdb_appender_destroy(out);
+          calloc.free(out);
+        }
+      }
+      return AppenderImpl._(bindings, out);
+    });
+  }
 
-    (duckdb as DuckDB).bindings.duckdb_appender_create(
-          (connection.handle as Pointer<duckdb_connection>).value,
-          (schema ?? "").toNativeUtf8() as Pointer<Char>,
-          table.toNativeUtf8() as Pointer<Char>,
-          outAppender,
-        );
-    return AppenderImpl._((duckdb as DuckDB).bindings, outAppender);
+  void _checkMode(_AppendMode mode) {
+    if (_isClosed) throw StateError('The DuckDB appender has been disposed.');
+    if (_mode != _AppendMode.idle && _mode != mode) {
+      throw StateError('Flush before switching between row and column writes.');
+    }
+  }
+
+  @override
+  void appendTypedColumns(
+    List<Object> columns, {
+    int? rowCount,
+    Map<int, Uint8List> nullMasks = const {},
+  }) {
+    _checkMode(_AppendMode.columns);
+    _appendBatch(_bindings, handle.value, columns, rowCount, nullMasks);
+    _mode = _AppendMode.columns;
   }
 
   @override
   void append(dynamic value) {
+    _checkMode(_AppendMode.rows);
     var status = duckdb_state.DuckDBError;
 
     final appender = handle.value;
@@ -89,8 +124,10 @@ class AppenderImpl extends Appender {
       status = _bindings.duckdb_append_bool(appender, value);
     } else if (value is String) {
       final nativeString = value.toNativeUtf8();
-      status =
-          _bindings.duckdb_append_varchar(appender, nativeString.cast<Char>());
+      status = _bindings.duckdb_append_varchar(
+        appender,
+        nativeString.cast<Char>(),
+      );
       nativeString.free();
     } else if (value is Interval) {
       final interval = value.toDuckDbInterval();
@@ -120,11 +157,7 @@ class AppenderImpl extends Appender {
       final dataPtr = nativeBlob.cast<Void>();
 
       // Call the native function
-      status = _bindings.duckdb_append_blob(
-        appender,
-        dataPtr,
-        value.length,
-      );
+      status = _bindings.duckdb_append_blob(appender, dataPtr, value.length);
 
       calloc.free(nativeBlob);
     } else {
@@ -134,30 +167,28 @@ class AppenderImpl extends Appender {
     }
 
     if (status == duckdb_state.DuckDBError) {
-      throw DuckDBException(
-        _bindings.duckdb_appender_error(handle.value).readString(),
-      );
+      throw _appenderError(_bindings, handle.value);
     }
+    _mode = _AppendMode.rows;
   }
 
   @override
   void endRow() {
+    _checkMode(_AppendMode.rows);
     final status = _bindings.duckdb_appender_end_row(handle.value);
     if (status == duckdb_state.DuckDBError) {
-      throw DuckDBException(
-        _bindings.duckdb_appender_error(handle.value).readString(),
-      );
+      throw _appenderError(_bindings, handle.value);
     }
   }
 
   @override
   void flush() {
+    if (_isClosed) throw StateError('The DuckDB appender has been disposed.');
     final status = _bindings.duckdb_appender_flush(handle.value);
     if (status == duckdb_state.DuckDBError) {
-      throw DuckDBException(
-        _bindings.duckdb_appender_error(handle.value).readString(),
-      );
+      throw _appenderError(_bindings, handle.value);
     }
+    _mode = _AppendMode.idle;
   }
 
   @override
@@ -169,4 +200,15 @@ class AppenderImpl extends Appender {
 
     _isClosed = true;
   }
+}
+
+DuckDBException _appenderError(Bindings bindings, duckdb_appender appender) {
+  final message = appender == nullptr
+      ? nullptr
+      : bindings.duckdb_appender_error(appender);
+  return DuckDBException(
+    message == nullptr
+        ? 'DuckDB appender failed.'
+        : message.cast<Char>().readString(),
+  );
 }

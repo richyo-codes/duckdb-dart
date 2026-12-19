@@ -357,6 +357,76 @@ for width in 2 6 12 32; do
 done
 ```
 
+### Bulk ingestion (experimental, native only)
+
+Use `Appender.appendTypedColumns()` to write a batch in table column order.
+A `ConstantColumn` repeats metadata such as an activity ID, so the caller
+only needs arrays for the values that vary. This example inserts two
+readings. The second heart rate is missing.
+
+```dart
+// Requires dart:typed_data and package:dart_duckdb2/dart_duckdb2.dart.
+await conn.execute('''
+  CREATE TABLE readings (
+    activity_id BIGINT, time_ms BIGINT, bpm SMALLINT, source_kind VARCHAR
+  )
+''');
+final appender = await conn.append('readings', null);
+try {
+  appender.appendTypedColumns([
+    const ConstantColumn(42),
+    Int64List.fromList([1704067200000, 1704067201000]),
+    Int16List.fromList([68, 0]),
+    const ConstantColumn('fit'),
+  ], nullMasks: {2: Uint8List.fromList([0, 1])});
+  appender.flush();
+} finally {
+  appender.dispose();
+}
+```
+
+- Match the destination type exactly. Numeric lists and timestamp units
+  follow the [typed extraction table](#multiple-columns-and-missing-readings).
+  All lists must have the same length. Supply `rowCount` for a batch of
+  constants only. A string constant targets VARCHAR. Use the row appender
+  for varying text.
+- A null mask uses one byte per row, with a nonzero byte indicating SQL NULL.
+  Use `ConstantColumn(null)` for a column of missing values.
+- Inputs can be reused when the call returns. Flush before switching between
+  row and batch writes. Flush explicitly to catch constraint errors, and
+  always dispose the appender. DuckDB may flush chunks before the batch ends.
+  For all-or-nothing imports, use an explicit transaction as shown in the
+  [runnable example](example/example.dart).
+
+#### Ingestion performance
+
+The [synthetic activity benchmark](benchmark/typed_appender.dart) compares
+row-by-row appends, packing Dart rows into typed lists during the write, and
+writing lists that are already packed. Both schemas have composite primary
+keys. Heart rate uses four numeric fields. The seven-column metric table
+includes two constant strings.
+
+| Schema | Samples | Row appender | Pack + batch | Prepacked batch |
+| --- | ---: | ---: | ---: | ---: |
+| Heart rate | 12,000 | 6.05 ms | 4.32 ms | 4.27 ms |
+| Heart rate | 100,000 | 41.20 ms | 33.31 ms | 31.57 ms |
+| Heart rate | 1,000,000 | 436.36 ms | 357.11 ms | 353.47 ms |
+| Metric | 12,000 | 10.49 ms | 6.10 ms | 6.05 ms |
+| Metric | 100,000 | 77.57 ms | 52.15 ms | 47.27 ms |
+| Metric | 1,000,000 | 813.80 ms | 532.35 ms | 519.72 ms |
+
+Local Linux x64 AOT measurements with Dart 3.15.0-253.0.dev and DuckDB
+2.0.1 in memory, using one DuckDB thread. Each cell is the median of five
+runs after one warmup, rotating method order. Timing includes starting the
+transaction, opening the appender, writing, flushing, disposal and commit.
+Table creation and verification happen outside the timer. These measurements
+exclude file parsing, disk persistence and application UI work.
+
+```sh
+dart build cli --target benchmark/typed_appender.dart
+./build/cli/linux_x64/bundle/bin/typed_appender
+```
+
 ### Querying a Parquet File
 
 Query Parquet files directly without loading them into the database:

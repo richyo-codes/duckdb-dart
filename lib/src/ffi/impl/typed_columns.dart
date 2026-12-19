@@ -1,5 +1,48 @@
 part of 'implementation.dart';
 
+// Both directions must agree on the native vector's exact width and signedness.
+class _ColumnStorage<T extends TypedData> {
+  const _ColumnStorage(this.allocate);
+
+  final T Function(int) allocate;
+  bool accepts(TypedData data) => data is T;
+}
+
+_ColumnStorage<TypedData> _storageFor(
+  DatabaseTypeNative type,
+) => switch (type) {
+  DatabaseTypeNative.tinyInt => const _ColumnStorage<Int8List>(Int8List.new),
+  DatabaseTypeNative.smallInt => const _ColumnStorage<Int16List>(Int16List.new),
+  DatabaseTypeNative.integer => const _ColumnStorage<Int32List>(Int32List.new),
+  DatabaseTypeNative.bigInt ||
+  DatabaseTypeNative.timestamp ||
+  DatabaseTypeNative.timestampS ||
+  DatabaseTypeNative.timestampMS ||
+  DatabaseTypeNative.timestampNS ||
+  DatabaseTypeNative.timestampTz => const _ColumnStorage<Int64List>(
+    Int64List.new,
+  ),
+  DatabaseTypeNative.uTinyInt => const _ColumnStorage<Uint8List>(Uint8List.new),
+  DatabaseTypeNative.uSmallInt => const _ColumnStorage<Uint16List>(
+    Uint16List.new,
+  ),
+  DatabaseTypeNative.uInteger => const _ColumnStorage<Uint32List>(
+    Uint32List.new,
+  ),
+  DatabaseTypeNative.uBigInt => const _ColumnStorage<Uint64List>(
+    Uint64List.new,
+  ),
+  DatabaseTypeNative.float => const _ColumnStorage<Float32List>(
+    Float32List.new,
+  ),
+  DatabaseTypeNative.double => const _ColumnStorage<Float64List>(
+    Float64List.new,
+  ),
+  _ => throw UnsupportedError(
+    'Unsupported typed column $type. Use a numeric or timestamp type.',
+  ),
+};
+
 class _TypedColumns extends TypedColumns {
   @override
   final int rowCount;
@@ -9,30 +52,8 @@ class _TypedColumns extends TypedColumns {
   final List<Uint64List?> _nulls;
 
   _TypedColumns(this.rowCount, this._indices, this._types)
-    : _data = [for (final type in _types) _allocate(type, rowCount)],
+    : _data = [for (final type in _types) _storageFor(type).allocate(rowCount)],
       _nulls = List.filled(_types.length, null);
-
-  static TypedData _allocate(DatabaseTypeNative type, int rows) =>
-      switch (type) {
-        DatabaseTypeNative.tinyInt => Int8List(rows),
-        DatabaseTypeNative.smallInt => Int16List(rows),
-        DatabaseTypeNative.integer => Int32List(rows),
-        DatabaseTypeNative.bigInt ||
-        DatabaseTypeNative.timestamp ||
-        DatabaseTypeNative.timestampS ||
-        DatabaseTypeNative.timestampMS ||
-        DatabaseTypeNative.timestampNS ||
-        DatabaseTypeNative.timestampTz => Int64List(rows),
-        DatabaseTypeNative.uTinyInt => Uint8List(rows),
-        DatabaseTypeNative.uSmallInt => Uint16List(rows),
-        DatabaseTypeNative.uInteger => Uint32List(rows),
-        DatabaseTypeNative.uBigInt => Uint64List(rows),
-        DatabaseTypeNative.float => Float32List(rows),
-        DatabaseTypeNative.double => Float64List(rows),
-        _ => throw UnsupportedError(
-          'Cannot copy $type. Select a numeric column or cast it in SQL.',
-        ),
-      };
 
   @override
   int get columnCount => _data.length;

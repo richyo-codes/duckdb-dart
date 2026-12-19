@@ -47,6 +47,7 @@ part 'logical_type.dart';
 part 'pending_result.dart';
 part 'prepared_statement.dart';
 part 'result_set.dart';
+part 'typed_appender.dart';
 part 'typed_columns.dart';
 part 'value.dart';
 part 'vector.dart';

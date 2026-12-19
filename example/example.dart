@@ -23,15 +23,39 @@ Future<({Int64List integers, Float64List doubles})> readTemperatures(
   }
 }
 
-// Experimental, native only. Skip a text label and preserve missing readings.
+// Experimental, native only. Batch insert sensor data and read it back.
 Future<TypedColumns> readActivity(Connection connection) async {
+  await connection.execute('''
+    CREATE TEMP TABLE readings (
+      time_ms BIGINT, label VARCHAR, speed DOUBLE, heart_rate SMALLINT
+    )
+  ''');
+  await connection.execute('BEGIN TRANSACTION');
+  try {
+    final appender = await connection.append('readings', null);
+    try {
+      appender.appendTypedColumns(
+        [
+          Int64List.fromList([1704067200000, 1704067201000]),
+          const ConstantColumn('running'),
+          Float64List.fromList([0.0, 2.5]),
+          Int16List.fromList([68, 0]),
+        ],
+        nullMasks: {
+          3: Uint8List.fromList([0, 1]),
+        },
+      );
+      appender.flush();
+    } finally {
+      appender.dispose();
+    }
+    await connection.execute('COMMIT');
+  } catch (_) {
+    await connection.execute('ROLLBACK');
+    rethrow;
+  }
   final result = await connection.query('''
-    SELECT time_ms::BIGINT, label, speed::DOUBLE, heart_rate::SMALLINT
-    FROM (VALUES
-      (1704067200000, 'start', 0.0, 68),
-      (1704067201000, 'running', 2.5, NULL)
-    ) AS readings(time_ms, label, speed, heart_rate)
-    ORDER BY time_ms
+    SELECT time_ms, label, speed, heart_rate FROM readings ORDER BY time_ms
   ''');
   try {
     return result.copyTypedColumns(indices: [0, 2, 3]);
