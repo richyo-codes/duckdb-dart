@@ -15,6 +15,7 @@ import 'package:dart_duckdb2/src/api/database_type.dart';
 import 'package:dart_duckdb2/src/api/exception.dart';
 import 'package:dart_duckdb2/src/api/prepared_statement.dart';
 import 'package:dart_duckdb2/src/api/result_set.dart';
+import 'package:dart_duckdb2/src/api/typed_columns.dart';
 import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
 import 'package:dart_duckdb2/src/ffi/duckdb_ffi.dart';
 import 'package:dart_duckdb2/src/ffi/impl/finalizer.dart';
@@ -46,6 +47,7 @@ part 'logical_type.dart';
 part 'pending_result.dart';
 part 'prepared_statement.dart';
 part 'result_set.dart';
+part 'typed_columns.dart';
 part 'value.dart';
 part 'vector.dart';
 

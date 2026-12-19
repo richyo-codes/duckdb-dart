@@ -12,7 +12,7 @@ The 1.x entries below record the original project's history.
 | Native engine | DuckDB 1.4.2 → 2.0.1 via the compatible C API. The SQL tests cover triggers, data-modifying CTEs, nearest joins and explicit casts from `VARIANT`. |
 | Desktop binaries | Build hooks download, verify and cache upstream x64 and arm64 libraries for Linux, macOS and Windows. Linux supports glibc and opt-in musl. Typed bindings address Windows AOT asset lookup. |
 | Mobile and source builds | CI builds Android and iOS archives with checksums, provenance and license notices. Pinned source builds also support Linux x64 and arm64 on matching hosts. |
-| **Experimental** typed results | Native apps can copy a non-null BIGINT/DOUBLE pair into Dart-owned `Int64List` and `Float64List` arrays with `ResultSet.copyInt64DoubleColumns()`. The arrays survive result disposal. |
+| **Experimental** typed results | Native apps can copy selected numeric and timestamp columns into Dart-owned typed arrays with `ResultSet.copyTypedColumns()`. The arrays survive result disposal. |
 
 ### Migrating from 1.4.4
 
@@ -32,6 +32,9 @@ library overrides and build modes.
 
 ## 2.1.0
 
+- Add experimental native `ResultSet.copyTypedColumns()` and `TypedColumns`.
+  Copy numeric and timestamp columns in any order, with separate SQL NULL
+  tracking. The two-column convenience method still rejects NULLs.
 - Read untyped SQL NULL columns as Dart null and expose their experimental
   native `sqlNull` type in result metadata.
 - Publish mobile binaries on matching native tags. Verify public archives and

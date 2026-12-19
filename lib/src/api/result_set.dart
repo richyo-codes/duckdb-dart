@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dart_duckdb2/src/api/column.dart';
 import 'package:dart_duckdb2/src/api/database_type.dart';
+import 'package:dart_duckdb2/src/api/typed_columns.dart';
 import 'package:meta/meta.dart' show experimental;
 
 /// An object representing a DuckDB result set
@@ -45,6 +46,18 @@ abstract class ResultSet {
   ///   [batchSize] - Optional batch size for internal processing.
   ///                 Defaults to DuckDB's vector size.
   List<List<Object?>> fetchAll({int? batchSize});
+
+  /// Copies all rows of selected numeric and timestamp columns in one pass.
+  ///
+  /// Experimental and native-only. Supports signed and unsigned integers up
+  /// to 64 bits, FLOAT, DOUBLE and timestamps. Cast other types explicitly
+  /// or omit them using [indices]. Unsupported types throw [UnsupportedError].
+  /// Indices must be unique, nonempty and in range. Omitting [indices] selects
+  /// every column. The copy is independent of the fetchOne cursor.
+  @experimental
+  TypedColumns copyTypedColumns({List<int>? indices}) {
+    throw UnsupportedError('Typed columns require native DuckDB.');
+  }
 
   /// Copies a materialized, two-column BIGINT/DOUBLE result into Dart-owned
   /// arrays in result order, without allocating a list for each row.

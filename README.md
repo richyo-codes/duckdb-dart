@@ -54,11 +54,11 @@ package throughout the application.
   support source builds on selected targets. Check the [mobile requirements](#installation)
   before choosing a build mode.
 - **Typed results.** The experimental native method
-  [`ResultSet.copyInt64DoubleColumns()`](lib/src/api/result_set.dart)
-  copies a BIGINT and DOUBLE result into Dart-owned typed arrays. This
+  [`ResultSet.copyTypedColumns()`](lib/src/api/result_set.dart)
+  copies numeric and timestamp columns into Dart-owned typed arrays. This
   avoids creating a Dart list per row when building charts.
 - **Web.** Browser builds use a separate [DuckDB-Wasm setup](#web-setup).
-  The typed column method requires the native engine.
+  Typed column extraction requires the native engine.
 
 ## Project origins
 
@@ -251,6 +251,51 @@ try {
 Run the [self-contained example](example/example.dart) from the repository
 root with `dart run example/example.dart`. On Web, use `fetchAll()`.
 
+#### Multiple columns and missing readings
+
+Use `copyTypedColumns()` for any number of supported columns. Pass `indices`
+to skip other types or change the order. This example skips a text label and
+keeps rows where the heart-rate sensor missed a reading.
+
+```dart
+final result = await conn.query('''
+  SELECT time_ms::BIGINT, label, speed::DOUBLE, heart_rate::SMALLINT
+  FROM readings ORDER BY time_ms
+''');
+final TypedColumns data;
+try {
+  data = result.copyTypedColumns(indices: [0, 2, 3]);
+} finally {
+  await result.dispose();
+}
+
+final time = data.int64(0);
+final speed = data.float64(1);
+final heartRate = data.int16(2); // Source column 3
+for (var i = 0; i < data.rowCount; i++) {
+  final bpm = data.isNull(2, i) ? null : heartRate[i];
+  print('${time[i]}  ${speed[i]} m/s  $bpm');
+}
+```
+
+Each array uses zero for missing values. Check `hasNulls(column)` or
+`isNull(column, row)` to distinguish SQL NULL from a real zero. The null
+bitmap is allocated only for columns containing NULLs. The copy reads the
+entire materialized result without advancing the row cursor.
+
+| DuckDB type | Dart accessor |
+| --- | --- |
+| TINYINT, SMALLINT, INTEGER, BIGINT | `int8`, `int16`, `int32`, `int64` |
+| UTINYINT, USMALLINT, UINTEGER, UBIGINT | `uint8`, `uint16`, `uint32`, `uint64` |
+| FLOAT, DOUBLE | `float32`, `float64` |
+| TIMESTAMP_S, TIMESTAMP_MS, TIMESTAMP_NS | `int64` in seconds, milliseconds or nanoseconds |
+| TIMESTAMP, TIMESTAMPTZ | `int64` in microseconds |
+
+Accessors require matching storage. Check `columnDataType(column)` for
+timestamp precision. UBIGINT preserves all 64 bits. Use
+`BigInt.from(value).toUnsigned(64)` for unsigned magnitudes above the signed
+Dart integer range. Cast unsupported types, including untyped NULL, in SQL.
+
 #### Extraction performance
 
 The typed path copies chunks directly into Dart arrays and skips the
@@ -277,6 +322,39 @@ To reproduce on Linux x64, run these commands from the repository root.
 ```sh
 dart build cli --target benchmark/typed_columns.dart
 ./build/cli/linux_x64/bundle/bin/typed_columns
+```
+
+#### Wider results at one million rows
+
+The [wide benchmark](benchmark/wide_columns.dart) extracts one BIGINT and
+the remaining columns as DOUBLE, with no NULLs. At six columns the typed
+copy was **28.1× faster** and used **66% less peak process memory**.
+
+| Columns | Rows + conversion | Typed copy | Speedup | Peak MiB, rows → typed | GC events, rows → typed |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 2 | 280.29 ms | 8.47 ms | 33.1× | 308 → 106 | 167 → 4 |
+| 6 | 840.33 ms | 29.87 ms | 28.1× | 457 → 156 | 426 → 11 |
+| 12 | 1,861.83 ms | 59.95 ms | 31.1× | 830 → 346 | 796 → 17 |
+| 32 | 4,662.01 ms | 176.45 ms | 26.4× | 1,920 → 838 | 2,027 → 28 |
+
+These local Linux x64 AOT runs used DuckDB 2.0.1 with one DuckDB thread.
+Each method and width ran in a fresh process with one warmup and five timed
+samples. Times are median extraction times and exclude SQL, disposal and
+verification. Both paths check every value. Peak RSS covers the full process,
+including DuckDB. GC counts come from separate runs with verbose logging
+and include main-isolate Scavenge and MarkSweep events across all six runs.
+These results measure a different workload from the two-column chart above.
+
+```sh
+dart build cli --target benchmark/wide_columns.dart
+exe=./build/cli/linux_x64/bundle/bin/wide_columns
+for width in 2 6 12 32; do
+  for mode in rows typed; do
+    "$exe" "$width" "$mode"
+    DART_VM_OPTIONS=--verbose-gc "$exe" "$width" "$mode" 2>&1 |
+      grep -Ec '^\[ main +, +(Scavenge|MarkSweep)\('
+  done
+done
 ```
 
 ### Querying a Parquet File

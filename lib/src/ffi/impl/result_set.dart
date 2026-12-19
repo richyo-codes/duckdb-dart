@@ -151,16 +151,51 @@ class ResultSetImpl extends ResultSet {
   }
 
   @override
+  TypedColumns copyTypedColumns({List<int>? indices}) =>
+      _copyColumns(indices, strictPair: false);
+
+  @override
   ({Int64List integers, Float64List doubles}) copyInt64DoubleColumns() {
+    final columns = _copyColumns(null, strictPair: true);
+    return (integers: columns.int64(0), doubles: columns.float64(1));
+  }
+
+  TypedColumns _copyColumns(List<int>? indices, {required bool strictPair}) {
     if (_isClosed) throw StateError('The DuckDB result has been disposed.');
-    if (columnCount != 2 ||
-        columnDataType(0) != DatabaseTypeNative.bigInt ||
-        columnDataType(1) != DatabaseTypeNative.double) {
+    final selected = indices == null
+        ? List.generate(columnCount, (i) => i)
+        : List<int>.of(indices);
+    if (strictPair && columnCount != 2) {
       throw ArgumentError('Expected a BIGINT/DOUBLE projection.');
     }
+    if (selected.isEmpty || selected.toSet().length != selected.length) {
+      throw ArgumentError.value(indices, 'indices', 'Select distinct columns.');
+    }
+    // Never use the caller-mutable columnTypes list to size native reads.
+    final types = <DatabaseTypeNative>[];
+    for (final index in selected) {
+      RangeError.checkValidIndex(index, this, 'indices', columnCount);
+      try {
+        types.add(
+          DatabaseTypeNative.fromValue(
+            _bindings.duckdb_column_type(handle, index).value,
+          ),
+        );
+        // The generated enum decoder throws ArgumentError for newer type IDs.
+        // ignore: avoid_catching_errors
+      } on ArgumentError catch (error) {
+        throw UnsupportedError(
+          'Unsupported column $index ($error). Cast it in SQL.',
+        );
+      }
+    }
+    if (strictPair &&
+        (types[0] != DatabaseTypeNative.bigInt ||
+            types[1] != DatabaseTypeNative.double)) {
+      throw ArgumentError('Expected a BIGINT/DOUBLE projection.');
+    }
+    final columns = _TypedColumns(rowCount, selected, types);
     final nativeResult = handle.ref;
-    final timestamps = Int64List(rowCount);
-    final values = Float64List(timestamps.length);
     final chunk = allocate<duckdb_data_chunk>();
     var offset = 0;
     try {
@@ -170,38 +205,21 @@ class ResultSetImpl extends ResultSet {
         if (chunk.value == nullptr) throw StateError('Missing result chunk.');
         try {
           final count = _bindings.duckdb_data_chunk_get_size(chunk.value);
-          final time = _bindings.duckdb_data_chunk_get_vector(chunk.value, 0);
-          final value = _bindings.duckdb_data_chunk_get_vector(chunk.value, 1);
-          void requireNonNull(duckdb_vector vector) {
-            final mask = _bindings.duckdb_vector_get_validity(vector);
-            if (mask == nullptr) return;
-            for (var j = 0; j < count; j += 64) {
-              final remaining = count - j;
-              final required = remaining >= 64 ? -1 : (1 << remaining) - 1;
-              if ((mask[j ~/ 64] & required) != required) {
-                throw StateError('Numeric result contains NULL.');
-              }
-            }
+          if (count == 0) continue;
+          for (var j = 0; j < selected.length; j++) {
+            final vector = _bindings.duckdb_data_chunk_get_vector(
+              chunk.value,
+              selected[j],
+            );
+            columns.copyVector(
+              j,
+              offset,
+              count,
+              _bindings.duckdb_vector_get_data(vector),
+              _bindings.duckdb_vector_get_validity(vector),
+              strictPair,
+            );
           }
-
-          requireNonNull(time);
-          requireNonNull(value);
-          timestamps.setRange(
-            offset,
-            offset + count,
-            _bindings
-                .duckdb_vector_get_data(time)
-                .cast<Int64>()
-                .asTypedList(count),
-          );
-          values.setRange(
-            offset,
-            offset + count,
-            _bindings
-                .duckdb_vector_get_data(value)
-                .cast<Double>()
-                .asTypedList(count),
-          );
           offset += count;
         } finally {
           _bindings.duckdb_destroy_data_chunk(chunk);
@@ -210,8 +228,8 @@ class ResultSetImpl extends ResultSet {
     } finally {
       allocate.free(chunk);
     }
-    if (offset != timestamps.length) throw StateError('Incomplete result.');
-    return (integers: timestamps, doubles: values);
+    if (offset != rowCount) throw StateError('Incomplete result.');
+    return columns;
   }
 
   @override

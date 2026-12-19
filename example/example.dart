@@ -23,6 +23,23 @@ Future<({Int64List integers, Float64List doubles})> readTemperatures(
   }
 }
 
+// Experimental, native only. Skip a text label and preserve missing readings.
+Future<TypedColumns> readActivity(Connection connection) async {
+  final result = await connection.query('''
+    SELECT time_ms::BIGINT, label, speed::DOUBLE, heart_rate::SMALLINT
+    FROM (VALUES
+      (1704067200000, 'start', 0.0, 68),
+      (1704067201000, 'running', 2.5, NULL)
+    ) AS readings(time_ms, label, speed, heart_rate)
+    ORDER BY time_ms
+  ''');
+  try {
+    return result.copyTypedColumns(indices: [0, 2, 3]);
+  } finally {
+    await result.dispose();
+  }
+}
+
 Future<void> main() async {
   final database = await duckdb.open(':memory:');
   try {
@@ -38,6 +55,15 @@ Future<void> main() async {
           isUtc: true,
         );
         stdout.writeln('${time.toIso8601String()}  ${temperatures[i]} °C');
+      }
+      final activity = await readActivity(connection);
+      for (var i = 0; i < activity.rowCount; i++) {
+        final bpm = activity.isNull(2, i)
+            ? 'missing'
+            : '${activity.int16(2)[i]} bpm';
+        stdout.writeln(
+          '${activity.int64(0)[i]}  ${activity.float64(1)[i]} m/s  $bpm',
+        );
       }
     } finally {
       await connection.dispose();
