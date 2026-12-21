@@ -30,6 +30,11 @@ The 1.x entries below record the original project's history.
 See the [installation guide](README.md#installation) for toolchains,
 library overrides and build modes.
 
+## Unreleased
+
+- **Experimental** — Configure static extensions in native asset source builds
+  with Dart hooks. The JSON example demonstrates selecting built-in extensions.
+
 ## 2.1.0
 
 - Pin the verified [DuckDB 2.0.1 mobile binaries](https://github.com/richyo-codes/duckdb-dart/releases/tag/native-v2.0.1-r1)

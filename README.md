@@ -165,8 +165,8 @@ Linux x64/arm64 source builds run on a matching native Linux host and require
 Git, a C++ compiler, CMake, Ninja, and binutils (`strip`); no Android
 NDK is used. Linux cross-compilation, explicit musl targets, macOS desktop, and
 Windows desktop source builds are not implemented; use binary mode or
-`library_path` for those configurations. All source builds verify the pinned
-upstream commit and include core functions, Parquet, JSON and ICU.
+`library_path` for those configurations. Source builds verify the pinned upstream commit. By default
+they link core functions, Parquet, JSON and ICU.
 
 The native asset hook calls Dart directly and does not require Python. Existing
 release commands can still use `tools/build_native.py`, a compatibility wrapper
@@ -174,6 +174,55 @@ which requires `dart` on PATH. For manual builds use:
 
 ```sh
 dart tools/build_native.dart --target linux-x64 --output build/native --jobs 2
+```
+
+### Choose static extensions with Dart native assets (experimental)
+
+This feature requires the local development checkout. The published
+`dart_duckdb2` 2.1.0 package does not expose these settings.
+The [JSON example](examples/static_json/) links just core functions
+and JSON from the pinned DuckDB checkout. It disables automatic installation
+and loading, verifies that JSON is statically linked and reads a city from an
+inline document. No extra extension checkout or input file is required.
+
+For an app beside `duckdb-dart`, use this root `pubspec.yaml` configuration.
+
+```yaml
+dependencies:
+  dart_duckdb2:
+    path: ../duckdb-dart
+
+hooks:
+  user_defines:
+    dart_duckdb2:
+      native_build: source
+      static_extensions: [core_functions, json]
+```
+
+JSON is already included in the default native binaries. Use a source build
+when you want to customize the linked set.
+
+- Omit `static_extensions` to retain the default set. An explicit list
+  replaces it. Keep `core_functions` for ordinary SQL functions.
+- `external_extensions` maps names to trusted CMake source directories.
+  Paths resolve relative to the declaring pubspec. An external source
+  with the same name replaces the built-in source. Use the standard
+  DuckDB extension layout with a top-level `CMakeLists.txt` and headers
+  under `src/include`. Pin checkouts yourself. Building runs their native
+  code and build scripts. Check platform support and redistribution terms.
+- Either setting selects a source build even with `auto` or an omitted
+  mode. Explicit `binary`, `system` and `library_path` conflict with these
+  settings. The source target restrictions above apply. The hook tracks
+  source inputs outside `.git`, `.dart_tool` and `build` for rebuilds.
+- Dart bundles the resulting shared library under the usual native asset ID.
+  The selected extensions are linked into that library. There is no separate
+  extension file to install at runtime.
+
+Check the final linked set on a connection opened by your app.
+
+```sql
+SELECT extension_name, loaded FROM duckdb_extensions()
+WHERE install_mode = 'STATICALLY_LINKED' ORDER BY extension_name;
 ```
 
 ### DuckDB 2.0 compatibility

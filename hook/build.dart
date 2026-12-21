@@ -6,8 +6,14 @@ import 'package:hooks/hooks.dart';
 
 import '../src/native_binary.dart';
 import '../src/native_source.dart';
+import '../src/static_extensions.dart';
 
-Future<void> main(List<String> args) async {
+Future<void> main(List<String> args) => buildDuckDb(args);
+
+Future<void> buildDuckDb(
+  List<String> args, {
+  SourceCommand run = runSourceCommand,
+}) async {
   await build(args, (input, output) async {
     if (!input.config.buildCodeAssets) return;
     final configFile = input.packageRoot.resolve('src/native_config.json');
@@ -39,6 +45,14 @@ Future<void> main(List<String> args) async {
         'Use library_path with binary mode, not system mode.',
       );
     }
+    final extensions = StaticExtensions.parse(
+      names: input.userDefines['static_extensions'],
+      sources: input.userDefines['external_extensions'],
+      mode: input.userDefines['native_build'],
+      libraryPath: localPath,
+      baseUri: (name) =>
+          input.userDefines.baseUri(['external_extensions', name]),
+    );
     if (mode == 'system') {
       output.assets.code.add(
         CodeAsset(
@@ -61,7 +75,15 @@ Future<void> main(List<String> args) async {
       output.dependencies.add(
         input.packageRoot.resolve('src/native_source.dart'),
       );
+      output.dependencies.add(
+        input.packageRoot.resolve('src/static_extensions.dart'),
+      );
+      if (extensions != null) {
+        output.dependencies.addAll(extensions.dependencies);
+      }
       return buildNativeSource(
+        run: run,
+        extensions: extensions ?? StaticExtensions.defaults,
         config: config,
         target: target,
         output: Directory.fromUri(input.outputDirectory.resolve('source/')),
@@ -80,7 +102,7 @@ Future<void> main(List<String> args) async {
         );
       }
       output.dependencies.add(library.uri);
-    } else if (mode == 'source') {
+    } else if (mode == 'source' || extensions != null) {
       library = await source();
     } else {
       library = await obtainBinaryOrBuild(

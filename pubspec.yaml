@@ -21,7 +21,7 @@ dependencies:
   uuid: ^4.4.0
   web: ^1.1.0
   code_assets: ^2.1.0
-  hooks: ^2.0.2
+  hooks: ^2.2.0
 
 dev_dependencies:
   ffigen: ^23.0.0

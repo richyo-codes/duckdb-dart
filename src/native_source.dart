@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'static_extensions.dart';
+
 typedef SourceCommand =
     Future<String> Function(String executable, List<String> arguments);
 
@@ -38,6 +40,7 @@ Future<File> buildNativeSource({
   required String target,
   required Directory output,
   int jobs = 2,
+  StaticExtensions extensions = StaticExtensions.defaults,
   SourceCommand run = runSourceCommand,
   String? hostOS,
   String? hostAbi,
@@ -75,8 +78,6 @@ Future<File> buildNativeSource({
     '-DBUILD_SHELL=OFF',
     '-DEXPORT_DLL_SYMBOLS=ON',
     '-DOVERRIDE_GIT_DESCRIBE=${config['duckdb_version']}',
-    '-DBUILD_EXTENSIONS=core_functions;parquet;json;icu',
-    '-DSTATICALLY_LINK_EXTENSIONS=core_functions;parquet;json;icu',
   ];
   var strip = 'strip';
   if (ios) {
@@ -139,6 +140,7 @@ Future<File> buildNativeSource({
   if (commit != config['duckdb_commit']) {
     throw StateError('Unexpected DuckDB source commit: $commit');
   }
+  options.addAll(await extensions.cmakeOptions(directory));
   await run('cmake', ['-S', source, '-B', build, '-G', 'Ninja', ...options]);
   await run('cmake', [
     '--build',
