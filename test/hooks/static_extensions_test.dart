@@ -166,6 +166,22 @@ void main() {
     },
   );
 
+  test('a core-only source build excludes every optional default', () async {
+    final minimal = parse(names: ['core_functions'], mode: 'source')!;
+    expect(await minimal.cmakeOptions(dir), [
+      '-DDUCKDB_EXTENSION_CONFIGS=',
+      '-DBUILD_EXTENSIONS=core_functions',
+      '-DSTATICALLY_LINK_EXTENSIONS=core_functions',
+    ]);
+    expect(minimal.dependencies, isEmpty);
+    expect(StaticExtensions.defaults.builtins, [
+      'core_functions',
+      'parquet',
+      'json',
+      'icu',
+    ]);
+  });
+
   test('invalid settings fail before native tools or downloads', () {
     for (final mode in ['binary', 'system']) {
       expect(() => parse(names: ['json'], mode: mode), throwsFormatException);
