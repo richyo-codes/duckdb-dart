@@ -6,7 +6,7 @@
 with SQL, analyze data in memory, or save a database on disk. Queries run
 locally without a database server.
 
-[Quick start](#quick-start) · [Performance](#performance-at-one-million-rows) · [Fork fixes](docs/fork.md) · [Examples](example/example.dart) · [API reference](https://pub.dev/documentation/dart_duckdb2/latest/) · [Changelog](CHANGELOG.md)
+[Quick start](#quick-start) · [Performance](#performance-at-one-million-rows) · [Fork fixes](doc/fork.md) · [Examples](example/example.dart) · [API reference](https://pub.dev/documentation/dart_duckdb2/latest/) · [Changelog](CHANGELOG.md)
 
 ## Native assets for Dart and Flutter
 
@@ -21,11 +21,11 @@ Dart SDK alone for a CLI or server.
 - **Build from source** on supported Linux, Android and iOS targets with
   `native_build: source`. Choose `auto` to compile the pinned source if a
   release asset is missing. Checksum failures stop the build.
-- **Trim the library** with an [experimental core-only build](docs/extensions.md#compare-library-sizes).
+- **Trim the library** with an [experimental core-only build](doc/extensions.md#compare-library-sizes).
   Omitting JSON, Parquet and ICU saved **7.50 MiB (9.3%)** in our Linux x64
-  source build. This option is available on `main` and is unreleased.
+  source build. Available since `dart_duckdb2` 2.2.0.
 
-[Choose a build mode](docs/installation.md) · [Dart build hooks and native assets](https://dart.dev/tools/hooks) · [Flutter native code and FFI](https://docs.flutter.dev/interop/bind-native-code)
+[Choose a build mode](doc/installation.md) · [Dart build hooks and native assets](https://dart.dev/tools/hooks) · [Flutter native code and FFI](https://docs.flutter.dev/interop/bind-native-code)
 
 ## Quick start
 
@@ -63,7 +63,7 @@ Future<void> main() async {
 
 To keep data between runs, replace `:memory:` with a writable file path
 such as `readings.duckdb`. For existing files, try
-[querying Parquet or CSV directly](docs/queries.md).
+[querying Parquet or CSV directly](doc/queries.md).
 
 ## Performance at one million rows
 
@@ -82,7 +82,7 @@ into Dart typed arrays, skipping the intermediate list for every row.
 These Linux x64 AOT benchmarks compare typed reads with `fetchAll()` plus
 conversion to the same arrays. Read timings exclude SQL execution. The
 write benchmark compares row appends with prepacked batches, including commit.
-[See the code, full measurements and how to reproduce them](docs/typed-data.md).
+[See the code, full measurements and how to reproduce them](doc/typed-data.md).
 
 ## Why this fork?
 
@@ -92,23 +92,23 @@ alongside Flutter. Since then we’ve upgraded the engine from 1.4.2 to 2.0.1,
 fixed Windows AOT library lookup, handled untyped SQL NULLs and made
 appender failures surface when the appender is created.
 
-[Review the full list of fixes and improvements since TigerEyeLabs 1.4.4](docs/fork.md).
+[Review the full list of fixes and improvements since TigerEyeLabs 1.4.4](doc/fork.md).
 
 ## Installation
 
 | Target | Setup |
 | --- | --- |
-| Linux, macOS, Windows | Prebuilt x64 and arm64 libraries. [Linux musl and custom libraries](docs/installation.md) |
-| Android and iOS | Prebuilt mobile libraries. [Select 64-bit Android targets and check iOS support](docs/installation.md) |
-| Flutter web | [Set up DuckDB-Wasm and Apache Arrow](docs/installation.md#web-setup) |
+| Linux, macOS, Windows | Prebuilt x64 and arm64 libraries. [Linux musl and custom libraries](doc/installation.md) |
+| Android and iOS | Prebuilt mobile libraries. [Select 64-bit Android targets and check iOS support](doc/installation.md) |
+| Flutter web | [Set up DuckDB-Wasm and Apache Arrow](doc/installation.md#web-setup) |
 
 ## Guides
 
-- [Migrate from dart_duckdb or test a local checkout](docs/migration.md)
-- [Query files and calculate running totals](docs/queries.md)
-- [Read typed results and write batches](docs/typed-data.md)
-- [Reduce library size by selecting static extensions](docs/extensions.md) — experimental, native only, unreleased on `main`
-- [Contribute, test and release](docs/contributing.md)
+- [Migrate from dart_duckdb or test a local checkout](doc/migration.md)
+- [Query files and calculate running totals](doc/queries.md)
+- [Read typed results and write batches](doc/typed-data.md)
+- [Reduce library size by selecting static extensions](doc/extensions.md) — experimental, native only
+- [Contribute, test and release](doc/contributing.md)
 
 ## Project origins
 

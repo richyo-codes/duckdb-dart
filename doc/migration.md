@@ -6,7 +6,7 @@ Add the fork to your application's `pubspec.yaml`.
 
 ```yaml
 dependencies:
-  dart_duckdb2: ^2.1.0
+  dart_duckdb2: ^2.2.0
 ```
 
 ## Update imports and build settings

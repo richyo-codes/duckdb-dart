@@ -2,8 +2,7 @@
 
 [Back to dart_duckdb2](../README.md)
 
-**Experimental · Native only · Unreleased**. Use a
-[local checkout](migration.md#test-a-local-checkout) to try these features.
+**Experimental · Native only · Requires dart_duckdb2 2.2.0 or later**
 
 ## Reduce the bundled library size
 
@@ -22,8 +21,7 @@ hooks:
 
 An explicit list replaces the defaults. Keep `core_functions` for ordinary
 SQL functions. An empty list without any external extensions is invalid.
-This requires a [supported source build](installation.md). The published
-2.1.0 package does not yet expose these settings.
+This requires a [supported source build](installation.md).
 
 ### Check what your app needs
 
@@ -77,12 +75,11 @@ and JSON from the pinned DuckDB checkout. It disables automatic installation
 and loading, verifies that JSON is statically linked and reads a city from an
 inline document. No extra extension checkout or input file is required.
 
-For an app beside `duckdb-dart`, use this root `pubspec.yaml` configuration.
+Use this configuration in your app’s root `pubspec.yaml`.
 
 ```yaml
 dependencies:
-  dart_duckdb2:
-    path: ../duckdb-dart
+  dart_duckdb2: ^2.2.0
 
 hooks:
   user_defines:

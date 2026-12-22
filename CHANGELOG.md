@@ -5,7 +5,7 @@
 Richard Young maintains `dart_duckdb2` as an independent fork of
 [TigerEyeLabs’ `dart_duckdb` 1.4.4](https://github.com/TigerEyeLabs/duckdb-dart/tree/d078d9892843984a980f18e1bc24b4ec84c7515a).
 The 1.x entries below record the original project's history.
-See the [fork fixes and improvements](docs/fork.md) and [performance benchmarks](docs/typed-data.md).
+See the [fork fixes and improvements](doc/fork.md) and [performance benchmarks](doc/typed-data.md).
 
 | Area | Changes in the fork through 2.1.0 |
 | --- | --- |
@@ -28,14 +28,20 @@ See the [fork fixes and improvements](docs/fork.md) and [performance benchmarks]
    `native_build: auto` can compile from source when an asset returns HTTP 404.
    Web apps continue to configure DuckDB-Wasm separately.
 
-See the [installation guide](docs/installation.md) for toolchains,
+See the [installation guide](doc/installation.md) for toolchains,
 library overrides and build modes.
 
-## Unreleased
+## 2.2.0
 
 - **Experimental** — Configure static extensions in native asset source builds
-  with Dart hooks. Compare the default, core-only and JSON builds with the
-  [library size benchmark](benchmark/native_size.dart).
+  with Dart hooks. Select built-in extensions with `static_extensions` or link
+  trusted local sources with `external_extensions`. Both settings opt into
+  source compilation. Default builds still use the verified DuckDB 2.0.1
+  binaries, including on Android and iOS.
+- Add core-only and JSON examples and a [library size benchmark](https://github.com/richyo-codes/duckdb-dart/blob/dart-v2.2.0/benchmark/native_size.dart).
+  Linking only core functions saved 7.50 MiB (9.3%) in a Linux x64 source build.
+- Split the README into [installation](https://github.com/richyo-codes/duckdb-dart/blob/dart-v2.2.0/doc/installation.md),
+  migration, extension and performance guides. The Dart minimum remains 3.10.
 
 ## 2.1.0
 

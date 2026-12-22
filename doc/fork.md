@@ -64,7 +64,7 @@ See the [binary resolution tests](../test/hooks/native_binary_test.dart) and
   verification, automated pub.dev publication and matching GitHub releases.
   See the [release procedure](contributing.md).
 
-## Unreleased on main
+## Added in 2.2.0
 
 - **Experimental static extensions** let apps select built-in extensions and
   link trusted sources at build time. Compare the [core-only and JSON examples](extensions.md).
