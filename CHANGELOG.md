@@ -5,6 +5,7 @@
 Richard Young maintains `dart_duckdb2` as an independent fork of
 [TigerEyeLabs’ `dart_duckdb` 1.4.4](https://github.com/TigerEyeLabs/duckdb-dart/tree/d078d9892843984a980f18e1bc24b4ec84c7515a).
 The 1.x entries below record the original project's history.
+See the [fork fixes and improvements](docs/fork.md) and [performance benchmarks](docs/typed-data.md).
 
 | Area | Changes in the fork through 2.1.0 |
 | --- | --- |
@@ -27,13 +28,14 @@ The 1.x entries below record the original project's history.
    `native_build: auto` can compile from source when an asset returns HTTP 404.
    Web apps continue to configure DuckDB-Wasm separately.
 
-See the [installation guide](README.md#installation) for toolchains,
+See the [installation guide](docs/installation.md) for toolchains,
 library overrides and build modes.
 
 ## Unreleased
 
 - **Experimental** — Configure static extensions in native asset source builds
-  with Dart hooks. The JSON example demonstrates selecting built-in extensions.
+  with Dart hooks. Compare the default, core-only and JSON builds with the
+  [library size benchmark](benchmark/native_size.dart).
 
 ## 2.1.0
 
