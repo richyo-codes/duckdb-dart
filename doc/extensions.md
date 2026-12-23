@@ -2,7 +2,7 @@
 
 [Back to dart_duckdb2](../README.md)
 
-**Experimental · Native only · Requires dart_duckdb2 2.2.0 or later**
+**Experimental · Native only · Requires dart_duckdb2 2.2.1 or later**
 
 ## Reduce the bundled library size
 
@@ -79,7 +79,7 @@ Use this configuration in your app’s root `pubspec.yaml`.
 
 ```yaml
 dependencies:
-  dart_duckdb2: ^2.2.0
+  dart_duckdb2: ^2.2.1
 
 hooks:
   user_defines:

@@ -23,7 +23,7 @@ Dart SDK alone for a CLI or server.
   release asset is missing. Checksum failures stop the build.
 - **Trim the library** with an [experimental core-only build](doc/extensions.md#compare-library-sizes).
   Omitting JSON, Parquet and ICU saved **7.50 MiB (9.3%)** in our Linux x64
-  source build. Available since `dart_duckdb2` 2.2.0.
+  source build. Available since `dart_duckdb2` 2.2.1.
 
 [Choose a build mode](doc/installation.md) · [Dart build hooks and native assets](https://dart.dev/tools/hooks) · [Flutter native code and FFI](https://docs.flutter.dev/interop/bind-native-code)
 

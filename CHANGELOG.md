@@ -31,16 +31,19 @@ See the [fork fixes and improvements](doc/fork.md) and [performance benchmarks](
 See the [installation guide](doc/installation.md) for toolchains,
 library overrides and build modes.
 
-## 2.2.0
+## 2.2.1
+
+- Retry transient native binary download failures up to three attempts.
+- Run macOS and iOS CI on Intel by default, with an ARM64 override.
 
 - **Experimental** — Configure static extensions in native asset source builds
   with Dart hooks. Select built-in extensions with `static_extensions` or link
   trusted local sources with `external_extensions`. Both settings opt into
   source compilation. Default builds still use the verified DuckDB 2.0.1
   binaries, including on Android and iOS.
-- Add core-only and JSON examples and a [library size benchmark](https://github.com/richyo-codes/duckdb-dart/blob/dart-v2.2.0/benchmark/native_size.dart).
+- Add core-only and JSON examples and a [library size benchmark](https://github.com/richyo-codes/duckdb-dart/blob/dart-v2.2.1/benchmark/native_size.dart).
   Linking only core functions saved 7.50 MiB (9.3%) in a Linux x64 source build.
-- Split the README into [installation](https://github.com/richyo-codes/duckdb-dart/blob/dart-v2.2.0/doc/installation.md),
+- Split the README into [installation](https://github.com/richyo-codes/duckdb-dart/blob/dart-v2.2.1/doc/installation.md),
   migration, extension and performance guides. The Dart minimum remains 3.10.
 
 ## 2.1.0
