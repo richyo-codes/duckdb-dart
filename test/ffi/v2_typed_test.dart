@@ -19,9 +19,9 @@ void main() {
     for (var i = 4100; i >= 0; i--) {
       if (i % 3 == 0) continue;
       expect(rows[index++], [
-        i == 64 ? null : i,
-        i == 65 ? null : i,
-        i == 2050 ? null : i.toDouble(),
+        if (i == 64) null else i,
+        if (i == 65) null else i,
+        if (i == 2050) null else i.toDouble(),
         2,
       ]);
     }
