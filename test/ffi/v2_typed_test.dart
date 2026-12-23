@@ -8,6 +8,81 @@ import 'package:test/test.dart';
 const series = 'SELECT i, i::DOUBLE * 0.5 FROM range(10001) t(i) ORDER BY i';
 
 void main() {
+  test('reuses typed buffers across full, short and empty prepared reads', () {
+    final integers = Int64List(10003)..fillRange(0, 10003, -1);
+    final doubles = Float64List(10004)..fillRange(0, 10004, -1);
+    final ids = Int64List.sublistView(integers, 1, 10002);
+    final readings = Float64List.sublistView(doubles, 2);
+    DuckDBV2.run((db) {
+      expect(db.copyInt64DoubleColumnsInto(series, ids, readings), 10001);
+      expect(ids, List.generate(10001, (i) => i));
+      expect(readings.last, -1);
+      expect(integers.first, -1);
+      expect(integers.last, -1);
+      expect(doubles[1], -1);
+      final prepared = db.prepare(
+        'SELECT i, i::DOUBLE FROM range(10) t(i) WHERE i >= ?::BIGINT ORDER BY i',
+      );
+      expect(prepared.copyInt64DoubleColumnsInto([8], ids, readings), 2);
+      expect(prepared.copyInt64DoubleColumnsInto([10], ids, readings), 0);
+    });
+    expect(ids.take(3), [8, 9, 2]);
+    expect(readings.take(3), [8, 9, 1]);
+  });
+
+  test(
+    'buffer errors release results and overlapping destinations are rejected',
+    () {
+      DuckDBV2.run((db) {
+        final ids = Int64List(10001);
+        final values = Float64List(10001);
+        for (final size in [0, 2048, 10000]) {
+          expect(
+            () =>
+                db.copyInt64DoubleColumnsInto(series, Int64List(size), values),
+            throwsRangeError,
+          );
+          expect(
+            () => db.copyInt64DoubleColumnsInto(series, ids, Float64List(size)),
+            throwsRangeError,
+          );
+        }
+        expect(
+          () => db.copyInt64DoubleColumnsInto(
+            series,
+            ids,
+            Float64List.view(ids.buffer, 8),
+          ),
+          throwsArgumentError,
+        );
+        expect(
+          () => db.copyInt64DoubleColumnsInto('SELECT 1 LIMIT 0', ids, values),
+          throwsArgumentError,
+        );
+        expect(
+          () => db.copyInt64DoubleColumnsInto(
+            'SELECT 1::BIGINT, NULL::DOUBLE',
+            ids,
+            values,
+          ),
+          throwsStateError,
+        );
+        expect(db.copyInt64DoubleColumnsInto(series, ids, values), 10001);
+        expect(values.last, 5000);
+        final shared = Uint8List(16).buffer;
+        expect(
+          db.copyInt64DoubleColumnsInto(
+            'SELECT 1::BIGINT, 2::DOUBLE',
+            Int64List.view(shared, 0, 1),
+            Float64List.view(shared, 8, 1),
+          ),
+          1,
+        );
+        expect(Float64List.view(shared, 8).single, 2);
+      });
+    },
+  );
+
   test('numeric row decoding preserves filtered order and nullable values', () {
     final rows = DuckDBV2.run(
       (db) => db.query('''

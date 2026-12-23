@@ -37,7 +37,7 @@ library overrides and build modes.
   for scoped DuckDB 2.0.1 sessions, incremental chunk reads, native error
   codes and lossless nanosecond time values. See the [v2 guide](doc/v2.md).
 - **Experimental, native only** — Read numeric vectors directly, scan
-  BIGINT/DOUBLE chunks, reuse prepared plans, bind typed arrays as a
+  BIGINT/DOUBLE chunks, reuse destination buffers and prepared plans, bind typed arrays as a
   statement-local table and run scoped sessions with `DuckDBV2.runAsync`.
 - Import `v1.dart` for the existing API. The default `dart_duckdb2.dart`
   import continues to work.

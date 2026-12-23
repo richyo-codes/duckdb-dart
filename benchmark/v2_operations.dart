@@ -1,6 +1,7 @@
 // dart build cli --target benchmark/v2_operations.dart
 // ./build/cli/linux_x64/bundle/bin/v2_operations
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:dart_duckdb2/v2.dart';
 
@@ -57,6 +58,16 @@ Future<void> main() => DuckDBV2.runAsync<void>((db) {
     () => db.copyInt64DoubleColumns(sql).integers.length,
     count,
   );
+  final ids = Int64List(count);
+  final readings = Float64List(count);
+  measure(
+    'Reuse typed buffers',
+    () => db.copyInt64DoubleColumnsInto(sql, ids, readings),
+    count,
+  );
+  for (var i = 0; i < count; i++) {
+    if (ids[i] != i || readings[i] != i * 0.5) throw StateError('Wrong row $i');
+  }
   measure('Consume typed chunks', () {
     var total = 0;
     db.scanInt64DoubleColumns(sql, (ids, values) {

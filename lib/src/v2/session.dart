@@ -391,18 +391,45 @@ mixin _Queries<Q> {
   ) {
     _scan<_Pair>(
       input,
-      _readPair,
+      (chunk, _) => _copyPair(chunk).columns,
       (pair) => consume(pair.integers, pair.doubles),
-      validate: (types) {
-        if (types.length != 2 ||
-            types.first != _Type.BIGINT ||
-            types.last != _Type.DOUBLE) {
-          throw ArgumentError(
-            'Expected exactly BIGINT, DOUBLE in result order.',
-          );
-        }
-      },
+      validate: _validatePair,
     );
+  }
+
+  /// Experimental direct copy into writable, non-overlapping buffers.
+  /// Returns the number of rows written, leaving the unused suffix intact.
+  /// The smaller buffer determines capacity. A [RangeError] means the
+  /// result exceeded capacity. On any error discard the partially written
+  /// contents. The projection and transaction rules of [scanInt64DoubleColumns]
+  /// apply, including for statements with RETURNING.
+  @experimental
+  int copyInt64DoubleColumnsInto(
+    Q input,
+    Int64List integers,
+    Float64List doubles,
+  ) {
+    if (integers.buffer == doubles.buffer &&
+        integers.offsetInBytes <
+            doubles.offsetInBytes + doubles.lengthInBytes &&
+        doubles.offsetInBytes <
+            integers.offsetInBytes + integers.lengthInBytes &&
+        integers.isNotEmpty &&
+        doubles.isNotEmpty) {
+      throw ArgumentError('Destination buffers overlap.');
+    }
+    final target = (integers: integers, doubles: doubles);
+    var offset = 0;
+    _scan<int>(
+      input,
+      (chunk, _) => _copyPair(chunk, target: target, offset: offset).count,
+      (count) {
+        offset += count;
+        return true;
+      },
+      validate: _validatePair,
+    );
+    return offset;
   }
 
   /// Experimental materialized equivalent of [scanInt64DoubleColumns].
@@ -515,7 +542,19 @@ void _view(
   }
 }
 
-_Pair _readPair(_Chunk chunk, List<_Type> types) => using((arena) {
+void _validatePair(List<_Type> types) {
+  if (types.length != 2 ||
+      types.first != _Type.BIGINT ||
+      types.last != _Type.DOUBLE) {
+    throw ArgumentError('Expected exactly BIGINT, DOUBLE in result order.');
+  }
+}
+
+({_Pair columns, int count}) _copyPair(
+  _Chunk chunk, {
+  _Pair? target,
+  int offset = 0,
+}) => using((arena) {
   final call = _Call(arena);
   final size = arena<Uint64>();
   call.check(v2.data_chunk_get_size(chunk, size, call.error));
@@ -538,13 +577,24 @@ _Pair _readPair(_Chunk chunk, List<_Type> types) => using((arena) {
     return view.ref.data;
   }
 
-  final integers = Int64List.fromList(
+  final end = offset + count;
+  if (target != null &&
+      (end > target.integers.length || end > target.doubles.length)) {
+    throw RangeError('Destination buffers need space for at least $end rows.');
+  }
+  final columns =
+      target ?? (integers: Int64List(count), doubles: Float64List(count));
+  columns.integers.setRange(
+    offset,
+    end,
     column(0).cast<Int64>().asTypedList(count),
   );
-  final doubles = Float64List.fromList(
+  columns.doubles.setRange(
+    offset,
+    end,
     column(1).cast<Double>().asTypedList(count),
   );
-  return (integers: integers, doubles: doubles);
+  return (columns: columns, count: count);
 });
 
 List<List<Object?>> _readChunk(
