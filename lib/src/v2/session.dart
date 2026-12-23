@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:dart_duckdb2/api.dart';
@@ -61,6 +63,19 @@ final class DuckDBV2 with _Queries<String> implements Finalizable {
   final Pointer<v2.Handle_connection> _connection;
   bool _closed = false;
   bool _busy = false;
+
+  /// Experimental worker isolate for one scoped session. Group queries in
+  /// [body] to amortize startup and reuse prepared plans. The callback, its
+  /// captures and the return value must be sendable between isolates.
+  /// Session and statement handles stay on the worker.
+  @experimental
+  static Future<T> runAsync<T>(
+    FutureOr<T> Function(DuckDBV2 session) body, {
+    String path = ':memory:',
+  }) => Isolate.run<T>(
+    () => run<FutureOr<T>>(body, path: path),
+    debugName: 'DuckDBV2',
+  );
 
   /// Experimental scoped database and connection. All native resources are
   /// released when [body] returns or its future completes.
