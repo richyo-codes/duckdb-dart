@@ -1,0 +1,43 @@
+output: lib/src/v2/bindings.g.dart
+name: DuckDBV2Bindings
+description: Internal DuckDB 2.0.1 C API v2 subset.
+headers:
+  entry-points: [.dart_tool/duckdb_v2.h]
+compiler-opts: ['-DDUCKDB_V2_API_ALLOW_UNSTABLE=1']
+ffi-native:
+  asset-id: 'package:dart_duckdb2/duckdb'
+functions:
+  include:
+    - 'duckdb_v2_environment_(create|destroy)'
+    - 'duckdb_v2_instance_(create|attach|destroy)'
+    - 'duckdb_v2_connection_(create|destroy)'
+    - 'duckdb_v2_(parse_sql|statement_iterator_next|statement_iterator_destroy|sql_statement_destroy|statement_execute)'
+    - 'duckdb_v2_result_(step|wait|get_schema|destroy)'
+    - 'duckdb_v2_schema_(get_count|get_field|destroy)'
+    - 'duckdb_v2_logical_type_get_id'
+    - 'duckdb_v2_data_chunk_(get_size|get_vector|destroy)'
+    - 'duckdb_v2_vector_(get_value|get_view|flatten)'
+    - 'duckdb_v2_value_(is_null|get_bool|get_int|get_bigint|get_double|get_varchar|get_blob|get_time_ns|get_timestamp_tz_ns|destroy)'
+    - 'duckdb_v2_error_info_(get_text|destroy)'
+  rename:
+    'duckdb_v2_(.*)': '$1'
+structs:
+  rename:
+    "_duckdb_v2_(.*)": "Handle_$1"
+  exclude: ['.*']
+enums:
+  member-rename:
+    "DUCKDB_V2_(.*)":
+      "DUCKDB_V2_(ERROR|RESULT_STEP_STATUS|LOGICAL_TYPE_ID)_(.*)": "$2"
+  exclude: ['.*']
+typedefs:
+  exclude: ['.*']
+macros:
+  exclude: ['.*']
+globals:
+  exclude: ['.*']
+comments: false
+silence-enum-warning: true
+preamble: |
+  // Generated from DuckDB 2.0.1 by tools/generate_v2.py.
+  // ignore_for_file: type=lint

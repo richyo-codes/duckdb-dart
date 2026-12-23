@@ -31,6 +31,15 @@ See the [fork fixes and improvements](doc/fork.md) and [performance benchmarks](
 See the [installation guide](doc/installation.md) for toolchains,
 library overrides and build modes.
 
+## Unreleased
+
+- **Experimental, native only** — Use `DuckDBV2.run` from `experimental.dart`
+  for scoped DuckDB 2.0.1 sessions, incremental chunk reads, native error
+  codes and lossless nanosecond time values. See the [v2 guide](doc/v2.md).
+- **Experimental** — Import `package:dart_duckdb2/api.dart` for shared Dart
+  types and the `DuckDBEngine` interface. Pass the application's `duckdb`
+  instance to code that accepts this interface.
+
 ## 2.2.1
 
 - Retry transient native binary download failures up to three attempts.

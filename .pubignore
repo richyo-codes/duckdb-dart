@@ -35,3 +35,4 @@ package-lock.json
 /.fvmrc
 /ffi_native.yaml
 /dart_test.yaml
+/ffi_v2.yaml
