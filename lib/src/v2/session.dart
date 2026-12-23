@@ -341,12 +341,31 @@ List<List<Object?>> _readChunk(
   final vector = arena<Pointer<v2.Handle_vector>>();
   final cell = arena<Pointer<v2.Handle_value>>();
   final flag = arena<Bool>();
-  final small = arena<Int32>();
+  final view = arena<v2.duckdb_v2_vector_view>();
   final integer = arena<Int64>();
-  final real = arena<Double>();
+
   final bytes = arena<v2.duckdb_v2_str>();
   for (var col = 0; col < types.length; col++) {
     call.check(v2.data_chunk_get_vector(chunk, col, vector, call.error));
+    final type = types[col];
+    if (type == _Type.INTEGER || type == _Type.BIGINT || type == _Type.DOUBLE) {
+      _view(call, vector.value, view, rows.length);
+      final mask = view.ref.validity;
+      final data = view.ref.data;
+      // Inference otherwise widens these arrays to non-indexable TypedData.
+      // ignore: omit_local_variable_types
+      final List<num> values = switch (type) {
+        _Type.INTEGER => data.cast<Int32>().asTypedList(rows.length),
+        _Type.BIGINT => data.cast<Int64>().asTypedList(rows.length),
+        _ => data.cast<Double>().asTypedList(rows.length),
+      };
+      for (var row = 0; row < rows.length; row++) {
+        if (mask == nullptr || mask[row >> 6] & (1 << (row & 63)) != 0) {
+          rows[row][col] = values[row];
+        }
+      }
+      continue;
+    }
     for (var row = 0; row < rows.length; row++) {
       call.check(v2.vector_get_value(vector.value, row, cell, call.error));
       try {
@@ -354,12 +373,6 @@ List<List<Object?>> _readChunk(
         call.check(v2.value_is_null(value, flag, call.error));
         if (flag.value) continue;
         switch (types[col]) {
-          case _Type.INTEGER:
-            call.check(v2.value_get_int(value, small, call.error));
-            rows[row][col] = small.value;
-          case _Type.BIGINT:
-            call.check(v2.value_get_bigint(value, integer, call.error));
-            rows[row][col] = integer.value;
           case _Type.TIME_NS:
             call.check(v2.value_get_time_ns(value, integer, call.error));
             rows[row][col] = integer.value;
@@ -371,9 +384,6 @@ List<List<Object?>> _readChunk(
           case _Type.BOOLEAN:
             call.check(v2.value_get_bool(value, flag, call.error));
             rows[row][col] = flag.value;
-          case _Type.DOUBLE:
-            call.check(v2.value_get_double(value, real, call.error));
-            rows[row][col] = real.value;
           case _Type.VARCHAR:
             call.check(v2.value_get_varchar(value, bytes, call.error));
             rows[row][col] = _text(bytes.ref);

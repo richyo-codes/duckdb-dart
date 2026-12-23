@@ -17,7 +17,7 @@ functions:
     - 'duckdb_v2_logical_type_get_id'
     - 'duckdb_v2_data_chunk_(get_size|get_vector|destroy)'
     - 'duckdb_v2_vector_(get_value|get_view|flatten)'
-    - 'duckdb_v2_value_(is_null|get_bool|get_int|get_bigint|get_double|get_varchar|get_blob|get_time_ns|get_timestamp_tz_ns|destroy)'
+    - 'duckdb_v2_value_(is_null|get_bool|get_varchar|get_blob|get_time_ns|get_timestamp_tz_ns|destroy)'
     - 'duckdb_v2_error_info_(get_text|destroy)'
   rename:
     'duckdb_v2_(.*)': '$1'

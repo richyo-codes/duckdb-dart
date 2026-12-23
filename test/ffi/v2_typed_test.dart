@@ -8,6 +8,26 @@ import 'package:test/test.dart';
 const series = 'SELECT i, i::DOUBLE * 0.5 FROM range(10001) t(i) ORDER BY i';
 
 void main() {
+  test('numeric row decoding preserves filtered order and nullable values', () {
+    final rows = DuckDBV2.run(
+      (db) => db.query('''
+      SELECT nullif(i, 64)::INTEGER, nullif(i, 65), nullif(i, 2050)::DOUBLE, 2::BIGINT
+      FROM range(4101) t(i) WHERE i % 3 <> 0 ORDER BY i DESC
+    '''),
+    );
+    var index = 0;
+    for (var i = 4100; i >= 0; i--) {
+      if (i % 3 == 0) continue;
+      expect(rows[index++], [
+        i == 64 ? null : i,
+        i == 65 ? null : i,
+        i == 2050 ? null : i.toDouble(),
+        2,
+      ]);
+    }
+    expect(index, rows.length);
+  });
+
   test('typed columns preserve order and survive session disposal', () {
     final pair = DuckDBV2.run((db) => db.copyInt64DoubleColumns(series));
     expect(pair.integers, List.generate(10001, (i) => i));

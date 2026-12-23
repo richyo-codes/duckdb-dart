@@ -519,27 +519,6 @@ DUCKDB_V2_ERROR value_destroy(ffi.Pointer<ffi.Pointer<Handle_value>> value) {
 @ffi.Native<
   ffi.UnsignedInt Function(
     ffi.Pointer<Handle_value>,
-    ffi.Pointer<ffi.Int64>,
-    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
-  )
->(symbol: 'duckdb_v2_value_get_bigint')
-external int _value_get_bigint(
-  ffi.Pointer<Handle_value> value,
-  ffi.Pointer<ffi.Int64> out,
-  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
-);
-
-DUCKDB_V2_ERROR value_get_bigint(
-  ffi.Pointer<Handle_value> value,
-  ffi.Pointer<ffi.Int64> out,
-  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
-) {
-  return DUCKDB_V2_ERROR.fromValue(_value_get_bigint(value, out, err));
-}
-
-@ffi.Native<
-  ffi.UnsignedInt Function(
-    ffi.Pointer<Handle_value>,
     ffi.Pointer<duckdb_v2_str>,
     ffi.Pointer<ffi.Pointer<Handle_error_info>>,
   )
@@ -577,48 +556,6 @@ DUCKDB_V2_ERROR value_get_bool(
   ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
 ) {
   return DUCKDB_V2_ERROR.fromValue(_value_get_bool(value, out, err));
-}
-
-@ffi.Native<
-  ffi.UnsignedInt Function(
-    ffi.Pointer<Handle_value>,
-    ffi.Pointer<ffi.Double>,
-    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
-  )
->(symbol: 'duckdb_v2_value_get_double')
-external int _value_get_double(
-  ffi.Pointer<Handle_value> value,
-  ffi.Pointer<ffi.Double> out,
-  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
-);
-
-DUCKDB_V2_ERROR value_get_double(
-  ffi.Pointer<Handle_value> value,
-  ffi.Pointer<ffi.Double> out,
-  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
-) {
-  return DUCKDB_V2_ERROR.fromValue(_value_get_double(value, out, err));
-}
-
-@ffi.Native<
-  ffi.UnsignedInt Function(
-    ffi.Pointer<Handle_value>,
-    ffi.Pointer<ffi.Int32>,
-    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
-  )
->(symbol: 'duckdb_v2_value_get_int')
-external int _value_get_int(
-  ffi.Pointer<Handle_value> value,
-  ffi.Pointer<ffi.Int32> out,
-  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
-);
-
-DUCKDB_V2_ERROR value_get_int(
-  ffi.Pointer<Handle_value> value,
-  ffi.Pointer<ffi.Int32> out,
-  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
-) {
-  return DUCKDB_V2_ERROR.fromValue(_value_get_int(value, out, err));
 }
 
 @ffi.Native<
@@ -1128,24 +1065,24 @@ final class UnnamedStruct extends ffi.Struct {
   @ffi.Uint32()
   external int length;
 
-  @ffi.Array.multi([12])
-  external ffi.Array<ffi.Char> inlined;
-}
-
-final class UnnamedStruct$1 extends ffi.Struct {
-  @ffi.Uint32()
-  external int length;
-
   @ffi.Array.multi([4])
   external ffi.Array<ffi.Char> prefix;
 
   external ffi.Pointer<ffi.Char> ptr;
 }
 
-final class UnnamedUnion extends ffi.Union {
-  external UnnamedStruct$1 pointer;
+final class UnnamedStruct$1 extends ffi.Struct {
+  @ffi.Uint32()
+  external int length;
 
-  external UnnamedStruct inlined;
+  @ffi.Array.multi([12])
+  external ffi.Array<ffi.Char> inlined;
+}
+
+final class UnnamedUnion extends ffi.Union {
+  external UnnamedStruct pointer;
+
+  external UnnamedStruct$1 inlined;
 }
 
 final class duckdb_v2_str extends ffi.Struct {
