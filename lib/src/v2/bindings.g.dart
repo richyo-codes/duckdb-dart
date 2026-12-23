@@ -12,6 +12,124 @@ import 'dart:ffi' as ffi;
 
 @ffi.Native<
   ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_column_data_collection>,
+    ffi.Pointer<Handle_column_data_collection_append_state>,
+    ffi.Pointer<Handle_data_chunk>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_column_data_collection_append')
+external int _column_data_collection_append(
+  ffi.Pointer<Handle_column_data_collection> collection,
+  ffi.Pointer<Handle_column_data_collection_append_state> state,
+  ffi.Pointer<Handle_data_chunk> chunk,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR column_data_collection_append(
+  ffi.Pointer<Handle_column_data_collection> collection,
+  ffi.Pointer<Handle_column_data_collection_append_state> state,
+  ffi.Pointer<Handle_data_chunk> chunk,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _column_data_collection_append(collection, state, chunk, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_column_data_collection>,
+    ffi.Pointer<ffi.Pointer<Handle_column_data_collection_append_state>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_column_data_collection_append_state_create')
+external int _column_data_collection_append_state_create(
+  ffi.Pointer<Handle_column_data_collection> collection,
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection_append_state>>
+  out_state,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR column_data_collection_append_state_create(
+  ffi.Pointer<Handle_column_data_collection> collection,
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection_append_state>>
+  out_state,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _column_data_collection_append_state_create(collection, out_state, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<ffi.Pointer<Handle_column_data_collection_append_state>>,
+  )
+>(symbol: 'duckdb_v2_column_data_collection_append_state_destroy')
+external int _column_data_collection_append_state_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection_append_state>> state,
+);
+
+DUCKDB_V2_ERROR column_data_collection_append_state_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection_append_state>> state,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _column_data_collection_append_state_destroy(state),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Pointer<ffi.Pointer<Handle_logical_type>>,
+    ffi.Uint64,
+    ffi.Pointer<ffi.Pointer<Handle_column_data_collection>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_column_data_collection_create')
+external int _column_data_collection_create(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> types_array,
+  int types_count,
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection>> out_collection,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR column_data_collection_create(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> types_array,
+  int types_count,
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection>> out_collection,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _column_data_collection_create(
+      factory,
+      types_array,
+      types_count,
+      out_collection,
+      err,
+    ),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<ffi.Pointer<Handle_column_data_collection>>,
+  )
+>(symbol: 'duckdb_v2_column_data_collection_destroy')
+external int _column_data_collection_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection>> collection,
+);
+
+DUCKDB_V2_ERROR column_data_collection_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_column_data_collection>> collection,
+) {
+  return DUCKDB_V2_ERROR.fromValue(_column_data_collection_destroy(collection));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
     ffi.Pointer<Handle_instance>,
     ffi.Pointer<ffi.Pointer<Handle_connection>>,
     ffi.Pointer<ffi.Pointer<Handle_error_info>>,
@@ -68,6 +186,53 @@ DUCKDB_V2_ERROR connection_get_factory(
 }
 
 @ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_data_chunk>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_data_chunk_clear')
+external int _data_chunk_clear(
+  ffi.Pointer<Handle_data_chunk> chunk,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR data_chunk_clear(
+  ffi.Pointer<Handle_data_chunk> chunk,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(_data_chunk_clear(chunk, err));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Pointer<ffi.Pointer<Handle_logical_type>>,
+    ffi.Uint64,
+    ffi.Pointer<ffi.Pointer<Handle_data_chunk>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_data_chunk_create')
+external int _data_chunk_create(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> types,
+  int column_count,
+  ffi.Pointer<ffi.Pointer<Handle_data_chunk>> out_chunk,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR data_chunk_create(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> types,
+  int column_count,
+  ffi.Pointer<ffi.Pointer<Handle_data_chunk>> out_chunk,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _data_chunk_create(factory, types, column_count, out_chunk, err),
+  );
+}
+
+@ffi.Native<
   ffi.UnsignedInt Function(ffi.Pointer<ffi.Pointer<Handle_data_chunk>>)
 >(symbol: 'duckdb_v2_data_chunk_destroy')
 external int _data_chunk_destroy(
@@ -78,6 +243,29 @@ DUCKDB_V2_ERROR data_chunk_destroy(
   ffi.Pointer<ffi.Pointer<Handle_data_chunk>> chunk,
 ) {
   return DUCKDB_V2_ERROR.fromValue(_data_chunk_destroy(chunk));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_data_chunk>,
+    ffi.Pointer<ffi.Uint64>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_data_chunk_get_capacity')
+external int _data_chunk_get_capacity(
+  ffi.Pointer<Handle_data_chunk> chunk,
+  ffi.Pointer<ffi.Uint64> out_capacity,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR data_chunk_get_capacity(
+  ffi.Pointer<Handle_data_chunk> chunk,
+  ffi.Pointer<ffi.Uint64> out_capacity,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _data_chunk_get_capacity(chunk, out_capacity, err),
+  );
 }
 
 @ffi.Native<
@@ -619,6 +807,45 @@ DUCKDB_V2_ERROR sql_statement_destroy(
 
 @ffi.Native<
   ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_sql_statement>,
+    ffi.Pointer<duckdb_v2_str>,
+    ffi.Pointer<Handle_column_data_collection>,
+    ffi.Pointer<duckdb_v2_str>,
+    ffi.Uint64,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_statement_add_collection')
+external int _statement_add_collection(
+  ffi.Pointer<Handle_sql_statement> statement,
+  ffi.Pointer<duckdb_v2_str> name,
+  ffi.Pointer<Handle_column_data_collection> collection,
+  ffi.Pointer<duckdb_v2_str> column_names,
+  int column_count,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR statement_add_collection(
+  ffi.Pointer<Handle_sql_statement> statement,
+  ffi.Pointer<duckdb_v2_str> name,
+  ffi.Pointer<Handle_column_data_collection> collection,
+  ffi.Pointer<duckdb_v2_str> column_names,
+  int column_count,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _statement_add_collection(
+      statement,
+      name,
+      collection,
+      column_names,
+      column_count,
+      err,
+    ),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
     ffi.Pointer<Handle_connection>,
     ffi.Pointer<Handle_sql_statement>,
     ffi.Pointer<duckdb_v2_str>,
@@ -1008,6 +1235,29 @@ DUCKDB_V2_ERROR vector_flatten(
 @ffi.Native<
   ffi.UnsignedInt Function(
     ffi.Pointer<Handle_vector>,
+    ffi.Pointer<ffi.Pointer<ffi.Void>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_vector_get_data_mutable')
+external int _vector_get_data_mutable(
+  ffi.Pointer<Handle_vector> vector,
+  ffi.Pointer<ffi.Pointer<ffi.Void>> out_data,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR vector_get_data_mutable(
+  ffi.Pointer<Handle_vector> vector,
+  ffi.Pointer<ffi.Pointer<ffi.Void>> out_data,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _vector_get_data_mutable(vector, out_data, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_vector>,
     ffi.Uint64,
     ffi.Pointer<ffi.Pointer<Handle_value>>,
     ffi.Pointer<ffi.Pointer<Handle_error_info>>,
@@ -1050,6 +1300,27 @@ DUCKDB_V2_ERROR vector_get_view(
   ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
 ) {
   return DUCKDB_V2_ERROR.fromValue(_vector_get_view(vector, out_view, err));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_vector>,
+    ffi.Uint64,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_vector_set_size')
+external int _vector_set_size(
+  ffi.Pointer<Handle_vector> vector,
+  int size,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR vector_set_size(
+  ffi.Pointer<Handle_vector> vector,
+  int size,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(_vector_set_size(vector, size, err));
 }
 
 enum DUCKDB_V2_ERROR {
@@ -1295,6 +1566,28 @@ final class Handle_attach_options extends ffi.Struct {
     ffi.Allocator $allocator, {
     required ffi.Pointer<ffi.Void> internal_ptr,
   }) => $allocator<Handle_attach_options>()..ref.internal_ptr = internal_ptr;
+}
+
+final class Handle_column_data_collection extends ffi.Struct {
+  external ffi.Pointer<ffi.Void> internal_ptr;
+
+  static ffi.Pointer<Handle_column_data_collection> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<ffi.Void> internal_ptr,
+  }) =>
+      $allocator<Handle_column_data_collection>()
+        ..ref.internal_ptr = internal_ptr;
+}
+
+final class Handle_column_data_collection_append_state extends ffi.Struct {
+  external ffi.Pointer<ffi.Void> internal_ptr;
+
+  static ffi.Pointer<Handle_column_data_collection_append_state> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<ffi.Void> internal_ptr,
+  }) =>
+      $allocator<Handle_column_data_collection_append_state>()
+        ..ref.internal_ptr = internal_ptr;
 }
 
 final class Handle_connection extends ffi.Struct {

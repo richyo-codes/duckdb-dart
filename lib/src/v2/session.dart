@@ -7,6 +7,8 @@ import 'package:dart_duckdb2/src/v2/bindings.g.dart' as v2;
 import 'package:ffi/ffi.dart';
 import 'package:meta/meta.dart';
 
+part 'bulk.dart';
+
 typedef _Pair = ({Int64List integers, Float64List doubles});
 typedef _Chunk = Pointer<v2.Handle_data_chunk>;
 typedef _Error = v2.DUCKDB_V2_ERROR;
@@ -165,6 +167,21 @@ final class DuckDBV2 with _Queries<String> implements Finalizable {
         call.error,
       ),
     );
+  }
+
+  /// Experimental bulk input for a single SQL statement. The statement can
+  /// read dart_columns(col1 BIGINT, col2 DOUBLE), including in INSERT SELECT.
+  /// Input arrays must have equal lengths. Returns ordinary result rows.
+  @experimental
+  List<List<Object?>> queryWithInt64DoubleColumns(
+    String sql,
+    Int64List integers,
+    Float64List doubles,
+  ) {
+    if (integers.length != doubles.length) {
+      throw ArgumentError('Input columns must have equal lengths.');
+    }
+    return _Bulk(this, integers, doubles).query(sql);
   }
 
   /// Experimental reusable positional statement, owned by this session.
