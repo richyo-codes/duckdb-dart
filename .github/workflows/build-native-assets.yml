@@ -41,7 +41,7 @@ jobs:
           path: dist/*
           if-no-files-found: error
   ios:
-    runs-on: macos-15
+    runs-on: ${{ vars.DUCKDB_MACOS_ARCH == 'arm64' && 'macos-15' || 'macos-15-intel' }}
     strategy:
       fail-fast: false
       matrix:
