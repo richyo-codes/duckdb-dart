@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/api.dart';
 
 /// from apache-arrow
 enum DatabaseTypeWeb implements DatabaseType {

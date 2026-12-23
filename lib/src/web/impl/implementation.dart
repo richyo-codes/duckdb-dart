@@ -4,8 +4,7 @@ import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 import 'dart:typed_data';
 
-import 'package:dart_duckdb2/dart_duckdb2.dart';
-import 'package:dart_duckdb2/src/api/column.dart';
+import 'package:dart_duckdb2/api.dart';
 import 'package:dart_duckdb2/src/types/time.dart';
 import 'package:dart_duckdb2/src/web/duckdb_bindings.dart' as bindings;
 import 'package:dart_duckdb2/src/web/duckdb_bindings.dart' show duckDBAccessMode;

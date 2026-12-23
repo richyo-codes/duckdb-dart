@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
-import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/api.dart';
 import 'package:dart_duckdb2/src/web/duckdb_bindings.dart';
 import 'package:logging/logging.dart';
 import 'package:web/web.dart';

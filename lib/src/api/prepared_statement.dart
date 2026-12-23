@@ -2,7 +2,9 @@
 
 import 'dart:async';
 
-import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/src/api/cancellation_token.dart';
+import 'package:dart_duckdb2/src/api/database_type.dart';
+import 'package:dart_duckdb2/src/api/result_set.dart';
 
 /// An object reperesenting a DuckDB prepared statement
 ///

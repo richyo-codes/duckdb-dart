@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:dart_duckdb2/dart_duckdb2.dart';
+import 'package:dart_duckdb2/api.dart';
 import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
 import 'package:meta/meta.dart' show experimental;
 

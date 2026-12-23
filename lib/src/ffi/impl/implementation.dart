@@ -18,6 +18,7 @@ import 'package:dart_duckdb2/src/api/result_set.dart';
 import 'package:dart_duckdb2/src/api/typed_columns.dart';
 import 'package:dart_duckdb2/src/ffi/duckdb.g.dart';
 import 'package:dart_duckdb2/src/ffi/duckdb_ffi.dart';
+import 'package:dart_duckdb2/src/ffi/impl/database_type_native.dart';
 import 'package:dart_duckdb2/src/ffi/impl/finalizer.dart';
 import 'package:dart_duckdb2/src/ffi/impl/utils.dart';
 import 'package:dart_duckdb2/src/ffi/impl/value/value_factory.dart';
