@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -59,15 +60,46 @@ String binaryTarget(
   throw UnsupportedError('No DuckDB binary for $os.');
 }
 
-Future<List<int>> download(Uri uri) async {
+Future<List<int>> download(
+  Uri uri, {
+  Duration responseTimeout = const Duration(minutes: 2),
+  Duration retryDelay = const Duration(seconds: 1),
+}) async {
+  const attempts = 3;
+  for (var attempt = 1; ; attempt++) {
+    try {
+      return await _downloadOnce(uri, responseTimeout);
+    } catch (error) {
+      final transient =
+          error is TimeoutException ||
+          error is SocketException ||
+          error is _TemporaryHttpError;
+      if (!transient || attempt == attempts) rethrow;
+      stderr.writeln(
+        'DuckDB download from ${uri.host} failed (${error.runtimeType}). '
+        'Retrying attempt ${attempt + 1} of $attempts.',
+      );
+      await Future<void>.delayed(retryDelay * attempt);
+    }
+  }
+}
+
+class _TemporaryHttpError extends HttpException {
+  _TemporaryHttpError(int status, Uri uri) : super('HTTP $status', uri: uri);
+}
+
+Future<List<int>> _downloadOnce(Uri uri, Duration responseTimeout) async {
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 30);
   client.findProxy = HttpClient.findProxyFromEnvironment;
   try {
     final response = await (await client.getUrl(
       uri,
-    )).close().timeout(const Duration(minutes: 2));
+    )).close().timeout(responseTimeout);
     if (response.statusCode == HttpStatus.notFound) {
       throw NativeBinaryUnavailable(uri);
+    }
+    if (const {408, 500, 502, 503, 504}.contains(response.statusCode)) {
+      throw _TemporaryHttpError(response.statusCode, uri);
     }
     if (response.statusCode != HttpStatus.ok) {
       throw HttpException(

@@ -163,18 +163,47 @@ void main() {
       expect(builds, 0);
     },
   );
+  test('retries a stalled response and a temporary gateway error', () async {
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(() => server.close(force: true));
+    var requests = 0;
+    server.listen((request) async {
+      requests++;
+      if (requests == 1) return;
+      if (requests == 2) {
+        request.response.statusCode = HttpStatus.badGateway;
+      } else {
+        request.response.add([1, 2, 3]);
+      }
+      await request.response.close();
+    });
+    final bytes = await download(
+      Uri.parse('http://127.0.0.1:${server.port}/archive'),
+      responseTimeout: const Duration(seconds: 1),
+      retryDelay: Duration.zero,
+    );
+    expect(requests, 3);
+    expect(bytes, [1, 2, 3]);
+  });
+
   test(
     'HTTP 404 is classified as unavailable but server errors are not',
     () async {
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
+      var requests = 0;
       server.listen((request) async {
+        requests++;
         request.response.statusCode = int.parse(request.uri.path.substring(1));
         await request.response.close();
       });
       for (final status in [404, 403, 500]) {
+        requests = 0;
         await expectLater(
-          download(Uri.parse('http://127.0.0.1:${server.port}/$status')),
+          download(
+            Uri.parse('http://127.0.0.1:${server.port}/$status'),
+            retryDelay: Duration.zero,
+          ),
           throwsA(
             status == 404
                 ? isA<NativeBinaryUnavailable>()
@@ -185,6 +214,7 @@ void main() {
                   ),
           ),
         );
+        expect(requests, status == 500 ? 3 : 1);
       }
     },
   );
