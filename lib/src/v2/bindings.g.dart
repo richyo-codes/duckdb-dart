@@ -45,6 +45,29 @@ DUCKDB_V2_ERROR connection_destroy(
 }
 
 @ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_connection>,
+    ffi.Pointer<ffi.Pointer<Handle_factory>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_connection_get_factory')
+external int _connection_get_factory(
+  ffi.Pointer<Handle_connection> conn,
+  ffi.Pointer<ffi.Pointer<Handle_factory>> out_factory,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR connection_get_factory(
+  ffi.Pointer<Handle_connection> conn,
+  ffi.Pointer<ffi.Pointer<Handle_factory>> out_factory,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _connection_get_factory(conn, out_factory, err),
+  );
+}
+
+@ffi.Native<
   ffi.UnsignedInt Function(ffi.Pointer<ffi.Pointer<Handle_data_chunk>>)
 >(symbol: 'duckdb_v2_data_chunk_destroy')
 external int _data_chunk_destroy(
@@ -168,6 +191,49 @@ DUCKDB_V2_ERROR error_info_get_text(
 
 @ffi.Native<
   ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.UnsignedInt,
+    ffi.Pointer<duckdb_v2_str>,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Uint64,
+    ffi.Pointer<ffi.Pointer<Handle_logical_type>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_factory_create_type_from_id')
+external int _factory_create_type_from_id(
+  ffi.Pointer<Handle_factory> factory,
+  int type_id,
+  ffi.Pointer<duckdb_v2_str> param_names,
+  ffi.Pointer<ffi.Pointer<Handle_value>> param_values,
+  int param_count,
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> out_type,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR factory_create_type_from_id(
+  ffi.Pointer<Handle_factory> factory,
+  DUCKDB_V2_LOGICAL_TYPE_ID type_id,
+  ffi.Pointer<duckdb_v2_str> param_names,
+  ffi.Pointer<ffi.Pointer<Handle_value>> param_values,
+  int param_count,
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> out_type,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _factory_create_type_from_id(
+      factory,
+      type_id.value,
+      param_names,
+      param_values,
+      param_count,
+      out_type,
+      err,
+    ),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
     ffi.Pointer<Handle_instance>,
     ffi.Pointer<duckdb_v2_str>,
     ffi.Pointer<duckdb_v2_str>,
@@ -233,6 +299,19 @@ DUCKDB_V2_ERROR instance_destroy(
 }
 
 @ffi.Native<
+  ffi.UnsignedInt Function(ffi.Pointer<ffi.Pointer<Handle_logical_type>>)
+>(symbol: 'duckdb_v2_logical_type_destroy')
+external int _logical_type_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> type,
+);
+
+DUCKDB_V2_ERROR logical_type_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_logical_type>> type,
+) {
+  return DUCKDB_V2_ERROR.fromValue(_logical_type_destroy(type));
+}
+
+@ffi.Native<
   ffi.UnsignedInt Function(
     ffi.Pointer<Handle_logical_type>,
     ffi.Pointer<ffi.UnsignedInt>,
@@ -279,6 +358,116 @@ DUCKDB_V2_ERROR parse_sql(
 ) {
   return DUCKDB_V2_ERROR.fromValue(
     _parse_sql(conn, sql, apply_invalidation_policy, out_iterator, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_connection>,
+    ffi.Pointer<Handle_sql_statement>,
+    ffi.Bool,
+    ffi.Pointer<ffi.Pointer<Handle_prepared_statement>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_prepared_statement_create')
+external int _prepared_statement_create(
+  ffi.Pointer<Handle_connection> conn,
+  ffi.Pointer<Handle_sql_statement> statement,
+  bool require_cacheable,
+  ffi.Pointer<ffi.Pointer<Handle_prepared_statement>> out_prepared,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR prepared_statement_create(
+  ffi.Pointer<Handle_connection> conn,
+  ffi.Pointer<Handle_sql_statement> statement,
+  bool require_cacheable,
+  ffi.Pointer<ffi.Pointer<Handle_prepared_statement>> out_prepared,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _prepared_statement_create(
+      conn,
+      statement,
+      require_cacheable,
+      out_prepared,
+      err,
+    ),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(ffi.Pointer<ffi.Pointer<Handle_prepared_statement>>)
+>(symbol: 'duckdb_v2_prepared_statement_destroy')
+external int _prepared_statement_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_prepared_statement>> prepared,
+);
+
+DUCKDB_V2_ERROR prepared_statement_destroy(
+  ffi.Pointer<ffi.Pointer<Handle_prepared_statement>> prepared,
+) {
+  return DUCKDB_V2_ERROR.fromValue(_prepared_statement_destroy(prepared));
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_prepared_statement>,
+    ffi.Pointer<duckdb_v2_str>,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Uint64,
+    ffi.Pointer<ffi.Pointer<Handle_result>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_prepared_statement_execute')
+external int _prepared_statement_execute(
+  ffi.Pointer<Handle_prepared_statement> prepared,
+  ffi.Pointer<duckdb_v2_str> parameter_names,
+  ffi.Pointer<ffi.Pointer<Handle_value>> parameter_values,
+  int parameter_count,
+  ffi.Pointer<ffi.Pointer<Handle_result>> out_result,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR prepared_statement_execute(
+  ffi.Pointer<Handle_prepared_statement> prepared,
+  ffi.Pointer<duckdb_v2_str> parameter_names,
+  ffi.Pointer<ffi.Pointer<Handle_value>> parameter_values,
+  int parameter_count,
+  ffi.Pointer<ffi.Pointer<Handle_result>> out_result,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _prepared_statement_execute(
+      prepared,
+      parameter_names,
+      parameter_values,
+      parameter_count,
+      out_result,
+      err,
+    ),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_prepared_statement>,
+    ffi.Pointer<ffi.Bool>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_prepared_statement_reuses_plan')
+external int _prepared_statement_reuses_plan(
+  ffi.Pointer<Handle_prepared_statement> prepared,
+  ffi.Pointer<ffi.Bool> out_reuses,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR prepared_statement_reuses_plan(
+  ffi.Pointer<Handle_prepared_statement> prepared,
+  ffi.Pointer<ffi.Bool> out_reuses,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _prepared_statement_reuses_plan(prepared, out_reuses, err),
   );
 }
 
@@ -504,6 +693,162 @@ DUCKDB_V2_ERROR statement_iterator_next(
 ) {
   return DUCKDB_V2_ERROR.fromValue(
     _statement_iterator_next(iterator, out_statement, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Int64,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_value_create_bigint')
+external int _value_create_bigint(
+  ffi.Pointer<Handle_factory> factory,
+  int in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR value_create_bigint(
+  ffi.Pointer<Handle_factory> factory,
+  int in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _value_create_bigint(factory, in_value, out_value, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Pointer<duckdb_v2_str>,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_value_create_blob')
+external int _value_create_blob(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<duckdb_v2_str> in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR value_create_blob(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<duckdb_v2_str> in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _value_create_blob(factory, in_value, out_value, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Bool,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_value_create_bool')
+external int _value_create_bool(
+  ffi.Pointer<Handle_factory> factory,
+  bool in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR value_create_bool(
+  ffi.Pointer<Handle_factory> factory,
+  bool in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _value_create_bool(factory, in_value, out_value, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Double,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_value_create_double')
+external int _value_create_double(
+  ffi.Pointer<Handle_factory> factory,
+  double in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR value_create_double(
+  ffi.Pointer<Handle_factory> factory,
+  double in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _value_create_double(factory, in_value, out_value, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Pointer<Handle_logical_type>,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_value_create_null')
+external int _value_create_null(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<Handle_logical_type> type,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR value_create_null(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<Handle_logical_type> type,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _value_create_null(factory, type, out_value, err),
+  );
+}
+
+@ffi.Native<
+  ffi.UnsignedInt Function(
+    ffi.Pointer<Handle_factory>,
+    ffi.Pointer<duckdb_v2_str>,
+    ffi.Pointer<ffi.Pointer<Handle_value>>,
+    ffi.Pointer<ffi.Pointer<Handle_error_info>>,
+  )
+>(symbol: 'duckdb_v2_value_create_varchar')
+external int _value_create_varchar(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<duckdb_v2_str> in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+);
+
+DUCKDB_V2_ERROR value_create_varchar(
+  ffi.Pointer<Handle_factory> factory,
+  ffi.Pointer<duckdb_v2_str> in_value,
+  ffi.Pointer<ffi.Pointer<Handle_value>> out_value,
+  ffi.Pointer<ffi.Pointer<Handle_error_info>> err,
+) {
+  return DUCKDB_V2_ERROR.fromValue(
+    _value_create_varchar(factory, in_value, out_value, err),
   );
 }
 
@@ -988,6 +1333,15 @@ final class Handle_error_info extends ffi.Struct {
   }) => $allocator<Handle_error_info>()..ref.internal_ptr = internal_ptr;
 }
 
+final class Handle_factory extends ffi.Struct {
+  external ffi.Pointer<ffi.Void> internal_ptr;
+
+  static ffi.Pointer<Handle_factory> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<ffi.Void> internal_ptr,
+  }) => $allocator<Handle_factory>()..ref.internal_ptr = internal_ptr;
+}
+
 final class Handle_instance extends ffi.Struct {
   external ffi.Pointer<ffi.Void> internal_ptr;
 
@@ -1004,6 +1358,16 @@ final class Handle_logical_type extends ffi.Struct {
     ffi.Allocator $allocator, {
     required ffi.Pointer<ffi.Void> internal_ptr,
   }) => $allocator<Handle_logical_type>()..ref.internal_ptr = internal_ptr;
+}
+
+final class Handle_prepared_statement extends ffi.Struct {
+  external ffi.Pointer<ffi.Void> internal_ptr;
+
+  static ffi.Pointer<Handle_prepared_statement> $allocate(
+    ffi.Allocator $allocator, {
+    required ffi.Pointer<ffi.Void> internal_ptr,
+  }) =>
+      $allocator<Handle_prepared_statement>()..ref.internal_ptr = internal_ptr;
 }
 
 final class Handle_result extends ffi.Struct {
@@ -1065,24 +1429,24 @@ final class UnnamedStruct extends ffi.Struct {
   @ffi.Uint32()
   external int length;
 
-  @ffi.Array.multi([4])
-  external ffi.Array<ffi.Char> prefix;
-
-  external ffi.Pointer<ffi.Char> ptr;
+  @ffi.Array.multi([12])
+  external ffi.Array<ffi.Char> inlined;
 }
 
 final class UnnamedStruct$1 extends ffi.Struct {
   @ffi.Uint32()
   external int length;
 
-  @ffi.Array.multi([12])
-  external ffi.Array<ffi.Char> inlined;
+  @ffi.Array.multi([4])
+  external ffi.Array<ffi.Char> prefix;
+
+  external ffi.Pointer<ffi.Char> ptr;
 }
 
 final class UnnamedUnion extends ffi.Union {
-  external UnnamedStruct pointer;
+  external UnnamedStruct$1 pointer;
 
-  external UnnamedStruct$1 inlined;
+  external UnnamedStruct inlined;
 }
 
 final class duckdb_v2_str extends ffi.Struct {

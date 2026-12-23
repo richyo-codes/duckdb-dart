@@ -54,7 +54,7 @@ class _Call {
 /// Experimental native v2 session. Operations are synchronous. For expensive
 /// queries, run the entire session on a worker isolate.
 @experimental
-final class DuckDBV2 {
+final class DuckDBV2 with _Queries<String> implements Finalizable {
   DuckDBV2._(this._connection);
   final Pointer<v2.Handle_connection> _connection;
   bool _closed = false;
@@ -95,16 +95,244 @@ final class DuckDBV2 {
       call.check(v2.connection_create(instance.value, conn, call.error));
       arena.onReleaseAll(() => v2.connection_destroy(conn));
       final session = DuckDBV2._(conn.value);
-      arena.onReleaseAll(() => session._closed = true);
+      arena.onReleaseAll(session._close);
       return body(session);
     });
   }
 
+  final _prepared = <DuckDBV2Statement>{};
+  @override
+  DuckDBV2 get _session => this;
+
+  void _close() {
+    _closed = true;
+    for (final statement in _prepared) {
+      statement._destroy();
+    }
+    _prepared.clear();
+  }
+
+  void _checkIdle() {
+    if (_closed || _busy) throw StateError('Session is closed or busy.');
+  }
+
+  Pointer<v2.Handle_sql_statement> _parse(_Call call, String sql) {
+    if (sql.contains('\x00')) throw ArgumentError.value(sql, 'sql');
+    final arena = call.arena;
+    final iterator = arena<Pointer<v2.Handle_statement_iterator>>();
+    call.check(
+      v2.parse_sql(
+        _connection,
+        sql.toNativeUtf8(allocator: arena).cast(),
+        true,
+        iterator,
+        call.error,
+      ),
+    );
+    arena.onReleaseAll(() => v2.statement_iterator_destroy(iterator));
+    final statement = arena<Pointer<v2.Handle_sql_statement>>();
+    call.check(
+      v2.statement_iterator_next(iterator.value, statement, call.error),
+    );
+    if (statement.value == nullptr) {
+      throw ArgumentError('Expected one statement.');
+    }
+    arena.onReleaseAll(() => v2.sql_statement_destroy(statement));
+    final extra = arena<Pointer<v2.Handle_sql_statement>>();
+    call.check(v2.statement_iterator_next(iterator.value, extra, call.error));
+    if (extra.value != nullptr) {
+      v2.sql_statement_destroy(extra);
+      throw ArgumentError('Expected one statement.');
+    }
+
+    return statement.value;
+  }
+
+  @override
+  void _start(
+    _Call call,
+    String sql,
+    Pointer<Pointer<v2.Handle_result>> result,
+  ) {
+    call.check(
+      v2.statement_execute(
+        _connection,
+        _parse(call, sql),
+        nullptr,
+        nullptr,
+        0,
+        result,
+        call.error,
+      ),
+    );
+  }
+
+  /// Experimental reusable positional statement, owned by this session.
+  /// Set [requireCacheable] to reject plans that would need rebinding.
+  @experimental
+  DuckDBV2Statement prepare(String sql, {bool requireCacheable = false}) {
+    _checkIdle();
+    return using((arena) {
+      final call = _Call(arena);
+      final parsed = _parse(call, sql);
+      final handle = calloc<Pointer<v2.Handle_prepared_statement>>();
+      try {
+        call.check(
+          v2.prepared_statement_create(
+            _connection,
+            parsed,
+            requireCacheable,
+            handle,
+            call.error,
+          ),
+        );
+        final cached = arena<Bool>();
+        call.check(
+          v2.prepared_statement_reuses_plan(handle.value, cached, call.error),
+        );
+        final statement = DuckDBV2Statement._(this, handle, cached.value);
+        _prepared.add(statement);
+        return statement;
+      } catch (_) {
+        if (handle.value != nullptr) v2.prepared_statement_destroy(handle);
+        calloc.free(handle);
+        rethrow;
+      }
+    });
+  }
+
+  Pointer<v2.Handle_factory> _factory(_Call call) {
+    final factory = call.arena<Pointer<v2.Handle_factory>>();
+    call.check(v2.connection_get_factory(_connection, factory, call.error));
+    return factory.value;
+  }
+}
+
+void _createType(
+  _Call call,
+  Pointer<v2.Handle_factory> factory,
+  _Type id,
+  Pointer<Pointer<v2.Handle_logical_type>> out,
+) {
+  call.check(
+    v2.factory_create_type_from_id(
+      factory,
+      id,
+      nullptr,
+      nullptr,
+      0,
+      out,
+      call.error,
+    ),
+  );
+  call.arena.onReleaseAll(() => v2.logical_type_destroy(out));
+}
+
+/// Experimental reusable statement. Pass positional values to query and scan.
+/// Dart ints bind as BIGINT, doubles as DOUBLE, and null as a VARCHAR NULL.
+/// Use explicit SQL casts where the parameter type matters.
+@experimental
+final class DuckDBV2Statement
+    with _Queries<List<Object?>>
+    implements Finalizable {
+  DuckDBV2Statement._(this._session, this._handle, this.reusesPlan);
+
+  @override
+  final DuckDBV2 _session;
+  final Pointer<Pointer<v2.Handle_prepared_statement>> _handle;
+
+  /// Whether DuckDB can reuse this plan.
+  @experimental
+  final bool reusesPlan;
+
+  /// Release early. Otherwise the session releases this statement on exit.
+  @experimental
+  void dispose() {
+    if (!_session._prepared.contains(this)) return;
+    _session._checkIdle();
+    _session._prepared.remove(this);
+    _destroy();
+  }
+
+  void _destroy() {
+    v2.prepared_statement_destroy(_handle);
+    calloc.free(_handle);
+  }
+
+  @override
+  void _start(
+    _Call call,
+    List<Object?> input,
+    Pointer<Pointer<v2.Handle_result>> result,
+  ) {
+    if (!_session._prepared.contains(this)) {
+      throw StateError('Statement is closed.');
+    }
+    final arena = call.arena;
+    final count = input.length;
+    final values = count == 0
+        ? nullptr.cast<Pointer<v2.Handle_value>>()
+        : arena<Pointer<v2.Handle_value>>(count);
+    if (count > 0) {
+      final factory = _session._factory(call);
+      for (var i = 0; i < count; i++) {
+        final out = values + i;
+        final value = input[i];
+        final error = call.error;
+        switch (value) {
+          case int():
+            call.check(v2.value_create_bigint(factory, value, out, error));
+          case double():
+            call.check(v2.value_create_double(factory, value, out, error));
+          case bool():
+            call.check(v2.value_create_bool(factory, value, out, error));
+          case null:
+            final type = arena<Pointer<v2.Handle_logical_type>>();
+            _createType(call, factory, _Type.VARCHAR, type);
+            call.check(v2.value_create_null(factory, type.value, out, error));
+          case String() || Uint8List():
+            final data = value is String
+                ? utf8.encode(value)
+                : value as Uint8List;
+            final bytes = arena<Uint8>(data.length + 1);
+            bytes.asTypedList(data.length).setAll(0, data);
+            final str = arena<v2.duckdb_v2_str>();
+            str.ref
+              ..ptr = bytes.cast()
+              ..len = data.length;
+            call.check(
+              value is String
+                  ? v2.value_create_varchar(factory, str, out, error)
+                  : v2.value_create_blob(factory, str, out, error),
+            );
+          default:
+            throw ArgumentError.value(value, 'input[$i]');
+        }
+        arena.onReleaseAll(() => v2.value_destroy(out));
+      }
+    }
+    call.check(
+      v2.prepared_statement_execute(
+        _handle.value,
+        nullptr,
+        values,
+        count,
+        result,
+        call.error,
+      ),
+    );
+  }
+}
+
+mixin _Queries<Q> {
+  DuckDBV2 get _session;
+  void _start(_Call call, Q input, Pointer<Pointer<v2.Handle_result>> result);
+
   /// Experimental materialized rows for a single SQL statement.
   @experimental
-  List<List<Object?>> query(String sql) {
+  List<List<Object?>> query(Q input) {
     final rows = <List<Object?>>[];
-    scan(sql, (chunk) {
+    scan(input, (chunk) {
       rows.addAll(chunk);
       return true;
     });
@@ -116,8 +344,8 @@ final class DuckDBV2 {
   /// Stopping early releases the result. An INSERT with RETURNING can already
   /// have committed. Use an explicit transaction for rollback control.
   @experimental
-  void scan(String sql, bool Function(List<List<Object?>> chunk) consume) {
-    _scan(sql, _readChunk, consume);
+  void scan(Q input, bool Function(List<List<Object?>> chunk) consume) {
+    _scan(input, _readChunk, consume);
   }
 
   /// Experimental typed read of exactly BIGINT, DOUBLE in that order.
@@ -126,11 +354,11 @@ final class DuckDBV2 {
   /// NULL values in a consumed chunk. The transaction rules of [scan] apply.
   @experimental
   void scanInt64DoubleColumns(
-    String sql,
+    Q input,
     bool Function(Int64List integers, Float64List doubles) consume,
   ) {
     _scan<_Pair>(
-      sql,
+      input,
       _readPair,
       (pair) => consume(pair.integers, pair.doubles),
       validate: (types) {
@@ -147,12 +375,10 @@ final class DuckDBV2 {
 
   /// Experimental materialized equivalent of [scanInt64DoubleColumns].
   @experimental
-  ({Int64List integers, Float64List doubles}) copyInt64DoubleColumns(
-    String sql,
-  ) {
+  ({Int64List integers, Float64List doubles}) copyInt64DoubleColumns(Q input) {
     final chunks = <_Pair>[];
     var count = 0;
-    scanInt64DoubleColumns(sql, (integers, doubles) {
+    scanInt64DoubleColumns(input, (integers, doubles) {
       chunks.add((integers: integers, doubles: doubles));
       count += integers.length;
       return true;
@@ -171,56 +397,18 @@ final class DuckDBV2 {
   }
 
   void _scan<T>(
-    String sql,
+    Q input,
     T Function(_Chunk, List<_Type>) decode,
     bool Function(T) consume, {
     void Function(List<_Type>)? validate,
   }) {
-    if (_closed || _busy) throw StateError('Session is closed or busy.');
-    if (sql.contains('\x00')) throw ArgumentError.value(sql, 'sql');
-    _busy = true;
+    _session._checkIdle();
+    _session._busy = true;
     try {
       using((arena) {
         final call = _Call(arena);
-        final iterator = arena<Pointer<v2.Handle_statement_iterator>>();
-        call.check(
-          v2.parse_sql(
-            _connection,
-            sql.toNativeUtf8(allocator: arena).cast(),
-            true,
-            iterator,
-            call.error,
-          ),
-        );
-        arena.onReleaseAll(() => v2.statement_iterator_destroy(iterator));
-        final statement = arena<Pointer<v2.Handle_sql_statement>>();
-        call.check(
-          v2.statement_iterator_next(iterator.value, statement, call.error),
-        );
-        if (statement.value == nullptr) {
-          throw ArgumentError('Expected one statement.');
-        }
-        arena.onReleaseAll(() => v2.sql_statement_destroy(statement));
-        final extra = arena<Pointer<v2.Handle_sql_statement>>();
-        call.check(
-          v2.statement_iterator_next(iterator.value, extra, call.error),
-        );
-        if (extra.value != nullptr) {
-          v2.sql_statement_destroy(extra);
-          throw ArgumentError('Expected one statement.');
-        }
         final result = arena<Pointer<v2.Handle_result>>();
-        call.check(
-          v2.statement_execute(
-            _connection,
-            statement.value,
-            nullptr,
-            nullptr,
-            0,
-            result,
-            call.error,
-          ),
-        );
+        _start(call, input, result);
         arena.onReleaseAll(() => v2.result_destroy(result));
         final chunk = arena<Pointer<v2.Handle_data_chunk>>();
         final status = arena<UnsignedInt>();
@@ -253,7 +441,7 @@ final class DuckDBV2 {
         }
       });
     } finally {
-      _busy = false;
+      _session._busy = false;
     }
   }
 }

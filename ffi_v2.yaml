@@ -8,6 +8,11 @@ ffi-native:
   asset-id: 'package:dart_duckdb2/duckdb'
 functions:
   include:
+    - 'duckdb_v2_prepared_statement_(create|destroy|execute|reuses_plan)'
+    - 'duckdb_v2_connection_get_factory'
+    - 'duckdb_v2_value_create_(bool|bigint|double|varchar|blob|null)'
+    - 'duckdb_v2_factory_create_type_from_id'
+    - 'duckdb_v2_logical_type_destroy'
     - 'duckdb_v2_environment_(create|destroy)'
     - 'duckdb_v2_instance_(create|attach|destroy)'
     - 'duckdb_v2_connection_(create|destroy)'
