@@ -4,4 +4,4 @@ library;
 
 import 'package:meta/meta.dart' show experimental;
 
-export 'src/v2/session.dart' show DuckDBV2, DuckDBV2Exception;
+export 'v2.dart';

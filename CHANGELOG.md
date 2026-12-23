@@ -33,7 +33,7 @@ library overrides and build modes.
 
 ## Unreleased
 
-- **Experimental, native only** — Use `DuckDBV2.run` from `experimental.dart`
+- **Experimental, native only** — Use `DuckDBV2.run` from `v2.dart`
   for scoped DuckDB 2.0.1 sessions, incremental chunk reads, native error
   codes and lossless nanosecond time values. See the [v2 guide](doc/v2.md).
 - **Experimental** — Import `package:dart_duckdb2/api.dart` for shared Dart

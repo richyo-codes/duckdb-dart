@@ -4,8 +4,8 @@ library;
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dart_duckdb2/dart_duckdb2.dart' as legacy;
-import 'package:dart_duckdb2/experimental.dart';
+import 'package:dart_duckdb2/v1.dart' as legacy;
+import 'package:dart_duckdb2/v2.dart';
 import 'package:test/test.dart';
 
 void main() {

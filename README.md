@@ -32,6 +32,18 @@ Dart SDK alone for a CLI or server.
 Use Dart 3.10+ and run `dart pub add dart_duckdb2` or
 `flutter pub add dart_duckdb2`. The native engine is **DuckDB 2.0.1**.
 
+### Choose an API
+
+Both native entry points use DuckDB 2.0.1. The version in the import
+selects the C API.
+
+- `package:dart_duckdb2/v1.dart` exposes the default async API, also
+  available through `package:dart_duckdb2/dart_duckdb2.dart`.
+- [`package:dart_duckdb2/v2.dart`](doc/v2.md) exposes the experimental
+  native `DuckDBV2` API with scoped sessions and typed chunk reads.
+
+### Run your first query
+
 Save this as `bin/readings.dart` and run `dart run bin/readings.dart`.
 The query summarizes one million simulated sensor readings in memory.
 

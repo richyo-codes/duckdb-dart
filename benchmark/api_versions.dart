@@ -3,8 +3,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:dart_duckdb2/dart_duckdb2.dart';
-import 'package:dart_duckdb2/experimental.dart';
+import 'package:dart_duckdb2/v1.dart';
+import 'package:dart_duckdb2/v2.dart';
 
 const warmups = 2;
 const samples = 9;

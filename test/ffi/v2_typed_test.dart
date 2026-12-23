@@ -2,7 +2,7 @@
 library;
 
 import 'dart:typed_data';
-import 'package:dart_duckdb2/experimental.dart';
+import 'package:dart_duckdb2/v2.dart';
 import 'package:test/test.dart';
 
 const series = 'SELECT i, i::DOUBLE * 0.5 FROM range(10001) t(i) ORDER BY i';
