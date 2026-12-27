@@ -6,6 +6,7 @@ build/
 # Ignore IDE and system files
 .idea/
 .DS_Store
+*.swp
 
 # Ignore examples
 examples/
